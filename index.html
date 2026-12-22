@@ -536,6 +536,7 @@ async function loadAgent() {
     <span style="text-align:right">${p.status === "CLOSED" ? `<b class="${cls(p.pnl_r)}">${r2(p.pnl_r)}</b><br><span class="muted">${esc(p.exit_reason || "")} ${p2(p.pnl_pct)}</span>` : `<span class="muted">açık</span><br><b class="${cls(p.unreal_r)}">${r2(p.unreal_r)}</b><br><span class="muted">${p2(p.unreal_pct)}</span>`}</span></div>`).join("");
   const past = notes.slice(1).map((n) => `<details><summary>${esc(n.day)}${n.regime ? " · " + esc(n.regime) : ""}</summary><div style="font-size:13px;line-height:1.45">${nl(n.summary)}</div>${dec(n.decisions)}</details>`).join("");
   const kb = st.bilgi ? `<details><summary>Bilgi bankası (kitaplardan öğrenilenler)</summary><div style="font-size:13px;line-height:1.45">${nl(st.bilgi)}</div></details>` : "";
+  const ks = Array.isArray(st.kesifler) && st.kesifler.length ? `<details><summary>Keşif hafızası (${st.kesifler.length} kayıt)</summary>${st.kesifler.slice().reverse().map((k) => `<div style="font-size:12.5px;line-height:1.45;margin:4px 0"><b>${esc(k.gun || "")}</b> ${esc(k.not || "")}</div>`).join("")}</details>` : "";
   const pb = st.playbook ? `<details><summary>Kâşif'in kural defteri (sürüm ${esc(String(st.playbook_version || 0))})</summary><div style="font-size:13px;line-height:1.45">${nl(st.playbook)}</div></details>` : "";
   const E = A.summary_exp || {};
   const hyps = (A.hyps || []).map((h) => `<details><summary><b>H${h.id}</b> ${esc(h.name)} <span class="${h.side === "LONG" ? "ok" : "no"}">${h.side}</span> · <span class="muted">${h.status === "ACTIVE" ? "deneniyor" : h.status === "PROMOTED" ? "başarılı" : h.status === "QUEUED" ? "sırada" : "elendi"}</span> · <b class="${cls(+h.sum_r)}">${r2(+h.sum_r)}</b> <span class="muted">(${h.closed} kapanan, ${h.open} açık${h.win == null ? "" : ", %" + Math.round(h.win * 100) + " kazanan"})</span></summary>
@@ -548,7 +549,7 @@ async function loadAgent() {
     ${exps ? `<details><summary>Deney işlemleri (${(E.closed || 0)} kapanan, ${(E.open || 0)} açık)</summary>${exps}</details>` : ""}</div>`;
   box.innerHTML = `<div class="notice" style="font-size:13px"><b>Gerçek emir yok.</b> Kâşif (öğrenen ajan) her gün 12:10'da piyasanın teknik ve temel analizini yapıp kâğıt üzerinde pozisyon açar; stop ve hedefler her 4 saatte otomatik kontrol edilir. Ayda bir sonuçlarına bakıp kural defterini günceller. Son veri: ${dt(A.last_cycle_ms ? A.last_cycle_ms + 14400000 : 0)}.</div>${tnote}${card}${lab}
     <div class="perf"><div style="font-weight:650;font-size:14px;margin-bottom:4px">İşlemler</div>${trades || `<div class="muted" style="font-size:13px">Henüz işlem yok.</div>`}</div>
-    ${past || pb || kb ? `<div class="perf"><div style="font-weight:650;font-size:14px;margin-bottom:4px">Geçmiş analizler ve öğrenilenler</div>${past}${pb}${kb}</div>` : ""}`;
+    ${past || pb || kb || ks ? `<div class="perf"><div style="font-weight:650;font-size:14px;margin-bottom:4px">Geçmiş analizler ve öğrenilenler</div>${past}${ks}${pb}${kb}</div>` : ""}`;
 }
 
 function bindFilters() {
