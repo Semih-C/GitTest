@@ -106,6 +106,10 @@ details.sec>summary .r{font-weight:400;font-size:12.5px;opacity:.8;text-align:ri
 details.sec>summary::after{content:"›";margin-left:4px;transition:transform .2s}
 details.sec[open]>summary::after{transform:rotate(90deg)}
 .secb{padding-bottom:10px}
+.hypb{font-size:13px;line-height:1.45;padding:2px 0 8px 4px}
+.hypb .hh{font-weight:650;font-size:12.5px;margin-top:8px;opacity:.85}
+details.hyp{border-top:1px solid var(--line);padding:7px 0}
+details.hyp>summary{font-size:13.5px}
 </style>
 </head>
 <body>
@@ -555,8 +559,20 @@ async function loadAgent() {
   const ks = Array.isArray(st.kesifler) && st.kesifler.length ? `<details><summary>Keşif hafızası (${st.kesifler.length} kayıt)</summary>${st.kesifler.slice().reverse().map((k) => `<div style="font-size:12.5px;line-height:1.45;margin:4px 0"><b>${esc(k.gun || "")}</b> ${esc(k.not || "")}</div>`).join("")}</details>` : "";
   const pb = st.playbook ? `<details><summary>Kâşif'in kural defteri (sürüm ${esc(String(st.playbook_version || 0))})</summary><div style="font-size:13px;line-height:1.45">${nl(st.playbook)}</div></details>` : "";
   const E = A.summary_exp || {};
-  const hypRow = (h) => `<details><summary><b>H${h.id}</b> ${esc(h.name)} <span class="${h.side === "LONG" ? "ok" : "no"}">${h.side}</span> · <span class="muted">${h.status === "ACTIVE" ? "deneniyor" : h.status === "PROMOTED" ? "başarılı" : h.status === "QUEUED" ? "sırada" : "elendi"}</span> · <b class="${cls(+h.sum_r)}">${r2(+h.sum_r)}</b> <span class="muted">(${h.closed} kapanan, ${h.open} açık${h.win == null ? "" : ", %" + Math.round(h.win * 100) + " kazanan"})</span></summary>
-    <div style="font-size:12.5px;line-height:1.45">${h.idea ? esc(h.idea) + "<br>" : ""}${h.source ? `<span class="muted">Kaynak: ${esc(h.source)}</span><br>` : ""}<span class="muted">Kural: <code>${esc(h.rule)}</code></span>${h.verdict ? `<br><b>Karar:</b> ${esc(h.verdict)}` : ""}</div></details>`;
+  const HI = A.hist || {}, XT = A.exp_trades || [];
+  const per = (lab, x) => x && x.n != null ? `<div style="margin:2px 0">${lab}: <b>${x.n}</b> işlem · işlem başı <b class="${cls(+x.r)}">${r2(+x.r)}</b>${x.win != null ? " · %" + Math.round(x.win * 100) + " kazanan" : ""}${x.aytop ? ` · ${x.aytop} ayın ${x.ay}'${x.ay === 1 || x.ay === 5 || x.ay === 8 ? "i" : x.ay === 2 || x.ay === 7 ? "si" : x.ay === 3 || x.ay === 4 ? "ü" : x.ay === 6 ? "sı" : x.ay === 9 ? "u" : ""} artı` : ""}</div>` : "";
+  const stTxt = (st) => st === "ACTIVE" ? "deneniyor" : st === "PROMOTED" ? "başarılı" : st === "QUEUED" ? "sırada" : "elendi";
+  const hypRow = (h) => { const H = HI[String(h.id)], my = XT.filter((t) => t.hypothesis_id === h.id), op = my.filter((t) => t.status === "OPEN"), ur = op.reduce((a, t) => a + (+t.unreal_r || 0), 0);
+    const right = h.closed > 0 ? `<b class="${cls(+h.sum_r)}">${r2(+h.sum_r)}</b> <span class="muted">(${h.closed} kapanan${h.open ? ", " + h.open + " açık" : ""})</span>` : h.open ? `<span class="muted">${h.open} açık işlem</span>` : `<span class="muted">henüz işlem yok</span>`;
+    const tl = my.slice(0, 12).map((p) => `<div class="pos" style="padding:4px 0"><span><b>${esc(p.symbol.replace("-USDT-SWAP", ""))}</b> <span class="muted">${dt(p.entry_cycle_ms + 14400000)}</span></span><span>${p.status === "CLOSED" ? `<b class="${cls(p.pnl_r)}">${r2(p.pnl_r)}</b> <span class="muted">${esc(p.exit_reason || "")}</span>` : `<span class="muted">açık</span> <b class="${cls(p.unreal_r)}">${r2(p.unreal_r)}</b>`}</span></div>`).join("");
+    return `<details class="hyp"><summary><b>H${h.id}</b> ${esc(h.name)} <span class="${h.side === "LONG" ? "ok" : "no"}">${h.side}</span> · <span class="muted">${stTxt(h.status)}</span> · ${right}</summary>
+    <div class="hypb">${h.idea ? `<div>${esc(h.idea)}</div>` : ""}
+      <div class="hh">300 günlük geçmiş test</div>${H ? per("Ocak–Temmuz", H.tr) + per("Temmuz–Kasım", H.va) : `<div class="muted">Geçmiş testi yok (canlı veriye özel kural).</div>`}
+      <div class="hh">Canlı deney (22 Ara'dan beri)</div><div>${h.closed || 0} kapanan${h.closed ? ` · toplam <b class="${cls(+h.sum_r)}">${r2(+h.sum_r)}</b>` : ""} · ${h.open || 0} açık${op.length ? ` · açıkların anlık durumu <b class="${cls(ur)}">${r2(ur)}</b>` : ""}</div>${tl}
+      ${H ? `<div class="hh">Ayarlar</div><div>Stop ${H.stop} ATR · hedef ${H.hedef}R · en fazla ${H.saat} saat</div>` : ""}
+      ${h.verdict ? `<div class="hh">Karar</div><div>${esc(h.verdict)}</div>` : ""}
+      ${h.source ? `<div class="muted" style="margin-top:6px">Kaynak: ${esc(h.source)}</div>` : ""}
+      <details><summary class="muted">Teknik kural</summary><code style="font-size:11.5px;word-break:break-word">${esc(h.rule)}</code></details></div></details>`; };
   const HL = A.hyps || [], live = HL.filter((h) => h.status !== "KILLED"), dead = HL.filter((h) => h.status === "KILLED");
   const hyps = live.map(hypRow).join("") + (dead.length ? `<details><summary class="muted">Elenenler (${dead.length})</summary>${dead.map(hypRow).join("")}</details>` : "");
   const exps = (A.exp_trades || []).slice(0, 40).map((p) => `<div class="pos"><span><b>${esc(p.symbol.replace("-USDT-SWAP", ""))}</b> <span class="${p.side === "LONG" ? "ok" : "no"}">${p.side}</span> <span class="muted">${esc(p.setup || "")} · ${dt(p.entry_cycle_ms + 14400000)}</span></span>
@@ -565,7 +581,7 @@ async function loadAgent() {
   const sec = (title, right, body) => `<details class="sec"><summary><span>${title}</span><span class="r">${right}</span></summary><div class="secb">${body}</div></details>`;
   box.innerHTML = `<div class="muted" style="font-size:12px;margin:2px 2px 6px">Kâğıt üzerinde, gerçek emir yok · her gün 12:10 · son veri ${dt(A.last_cycle_ms ? A.last_cycle_ms + 14400000 : 0)}</div>${tnote}
     ${sec("Kâşif'in işlemleri", `<b class="${cls(+S.sum_r)}">${r2(+S.sum_r)}</b> · ${S.closed || 0} kapanan, ${S.open || 0} açık`, card.replace('<div class="perf">', '<div>') + (trades || `<div class="muted" style="font-size:13px">Henüz işlem yok.</div>`))}
-    ${sec("Deney laboratuvarı", `${nAct} deneniyor · ${nQ} sırada${nP ? " · " + nP + " başarılı" : ""}`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Her strateji 4 saatte bir kendi kâğıt işlemlerini açar. Yeterli işlemden sonra kötüler elenir, iyiler kural defterine girer. Deney toplamı: <b class="${cls(+E.sum_r)}">${r2(+E.sum_r)}</b></div>${hyps || `<div class="muted" style="font-size:13px">Henüz deney yok.</div>`}${exps ? `<details><summary>Deney işlemleri (${(E.closed || 0)} kapanan, ${(E.open || 0)} açık)</summary>${exps}</details>` : ""}`)}
+    ${sec("Deney laboratuvarı", `${nAct} deneniyor · ${nQ} sırada${nP ? " · " + nP + " başarılı" : ""}`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Her strateji 4 saatte bir kendi kâğıt işlemlerini açar. Yeterli işlemden sonra kötüler elenir, iyiler kural defterine girer. Deney toplamı: ${E.closed ? `<b class="${cls(+E.sum_r)}">${r2(+E.sum_r)}</b> (${E.closed} kapanan)` : "henüz kapanan işlem yok"}</div>${hyps || `<div class="muted" style="font-size:13px">Henüz deney yok.</div>`}${exps ? `<details><summary>Deney işlemleri (${(E.closed || 0)} kapanan, ${(E.open || 0)} açık)</summary>${exps}</details>` : ""}`)}
     ${past ? sec("Geçmiş günler", `${notes.length - 1} gün`, past) : ""}
     ${ks || pb || kb ? sec("Öğrenilenler", "hafıza · kurallar · kitaplar", ks + pb + kb) : ""}`;
 }
