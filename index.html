@@ -579,14 +579,16 @@ async function loadLive() {
   const dt = (ms) => ms ? tr(ms, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "–";
   const sec = (title, right, body, open) => `<details class="sec"${open ? " open" : ""}><summary><span>${title}</span><span class="r">${right}</span></summary><div class="secb">${body}</div></details>`;
   const Pd = L.periods || {}, C = L.cfg || {}, op = L.open || [], cl = L.closed || [];
-  const upl = op.reduce((a, p) => a + (+p.upl || 0), 0), risk = op.reduce((a, p) => a + (+p.risk || 0), 0);
+  const upl = op.reduce((a, p) => a + (+p.upl || 0), 0), lev = +C.leverage || 3;
+  const toStop = (p) => (p.side === "LONG" ? p.entry - p.stop : p.stop - p.entry) / p.entry * (+p.margin || 0) * lev;
+  const risk = op.reduce((a, p) => a + Math.max(0, toStop(p)), 0), nS = op.filter((p) => p.side !== "LONG").length, nL = op.length - nS;
   const cell = (lab, x) => `<div class="kc"><div class="muted">${lab}</div><b class="${cls(+(x && x.pnl))}">${x ? u2(+x.pnl) : "–"}</b><div class="muted">${x ? x.n + " işlem" + (x.n ? " · " + x.win + " kâr" : "") : ""}</div></div>`;
   const head = `<div class="perf"><div class="top"><span class="coin" style="font-size:15px">Gerçek hesap (OKX)</span><div class="score"><b style="font-size:19px">${L.equity == null ? "–" : (+L.equity).toFixed(2)}</b><div class="muted">USDT bakiye</div></div></div>
-    <div class="muted" style="font-size:12px;margin:2px 0 8px">Bakiye son güncelleme ${dt(L.equity_ms)} · bot ${C.mode === "live" ? "<b class='ok'>açık</b>" : esc(String(C.mode || "?"))} · son kontrol ${dt(C.last_run_ms)}</div>
+    <div class="muted" style="font-size:12px;margin:2px 0 8px">Bakiye, son işlemin açıldığı andaki kayıttır (${dt(L.equity_ms)}); anlık bakiye OKX'te · bot ${C.mode === "live" ? "<b class='ok'>açık</b>" : esc(String(C.mode || "?"))} · son kontrol ${dt(C.last_run_ms)}</div>
     <div class="kgrid">${cell("Bugün", Pd.today)}${cell("Son 7 gün", Pd.d7)}${cell("Son 30 gün", Pd.d30)}${cell("Toplam", Pd.all)}</div>
-    <div class="pk" style="margin-top:8px"><span>Açık: <b>${op.length}</b> pozisyon</span><span>Anlık durum: <b class="${cls(upl)}">${u2(upl)} USDT</b></span><span>Toplam risk: <b>${risk.toFixed(2)} USDT</b></span></div>
+    <div class="pk" style="margin-top:8px"><span>Açık: <b>${op.length}</b> pozisyon (${nS} short, ${nL} long)</span><span>Anlık durum: <b class="${cls(upl)}">${u2(upl)} USDT</b></span><span>Hepsi stop olursa: <b>yaklaşık −${risk.toFixed(2)} USDT</b></span></div>
     <div class="muted" style="font-size:11.5px;margin-top:6px">Kapanan işlemlerde OKX'in bildirdiği gerçekleşen kâr/zarar (komisyon ve fonlama dahil), USDT.</div></div>`;
-  const opRows = op.map((p) => `<div class="pos"><span><b>${esc(p.symbol.replace("-USDT-SWAP", ""))}</b> <span class="${p.side === "LONG" ? "ok" : "no"}">${p.side}</span> <span class="muted">${esc(p.strategies || "")} · ${dt(p.opened_ms)}${p.locked ? " · kâr kilitli" : ""}</span><br><span class="muted">giriş ${px(p.entry)} · stop ${px(p.stop)} · hedef ${px(p.target)} · risk ${p.risk} USDT</span></span>
+  const opRows = op.map((p) => `<div class="pos"><span><b>${esc(p.symbol.replace("-USDT-SWAP", ""))}</b> <span class="${p.side === "LONG" ? "ok" : "no"}">${p.side}</span> <span class="muted">${esc(p.strategies || "")} · ${dt(p.opened_ms)}${toStop(p) < 0 ? " · stop kârda" : ""}</span><br><span class="muted">giriş ${px(p.entry)} · stop ${px(p.stop)} · hedef ${px(p.target)} · risk ${p.risk} USDT</span></span>
     <span style="text-align:right"><b class="${cls(+p.upl)}">${u2(+p.upl)}</b><br><span class="muted">USDT</span></span></div>`).join("");
   const clRows = cl.map((p) => `<div class="pos"><span><b>${esc(p.symbol.replace("-USDT-SWAP", ""))}</b> <span class="${p.side === "LONG" ? "ok" : "no"}">${p.side}</span> <span class="muted">${esc(p.strategies || "")} · ${dt(p.closed_ms)}</span><br><span class="muted">${esc(p.reason || "")} · giriş ${px(p.entry)} → çıkış ${px(p.exit)}</span></span>
     <span style="text-align:right"><b class="${cls(+p.pnl)}">${u2(+p.pnl)}</b><br><span class="muted">USDT</span></span></div>`).join("");
@@ -594,8 +596,9 @@ async function loadLive() {
   const cfg = `<div style="font-size:13px;line-height:1.6">
     <div><b>Short</b> (fonlama oranı ≥ %${((+C.fr_min || 0) * 100).toFixed(2)}): işlem başı risk <b>${C.risk_usdt} USDT</b>, hedef ${C.target_r}R</div>
     <div><b>Long</b> (L4): işlem başı risk <b>${C.long_risk_usdt} USDT</b>, aynı anda en fazla ${C.long_max_open}</div>
-    <div>Kaldıraç <b>${C.leverage}x</b> · en fazla <b>${C.max_open}</b> açık pozisyon · bir taramada en fazla ${C.max_new_per_cycle} yeni</div>
-    <div>Kâr kilidi: ${C.trail ? `fiyat lehine %${Math.round((+C.trail_act || 0) * 100)} gidince stop kâra (en az %${Math.round((+C.trail_floor || 0) * 100)}), sonra zirvenin %${Math.round((+C.trail_gap || 0) * 100)} gerisinden takip` : "kapalı"}</div>
+    <div>Kaldıraç <b>${C.leverage}x</b> · en fazla <b>${C.max_open}</b> short + <b>${C.long_max_open}</b> long · bir taramada en fazla ${C.max_new_per_cycle} yeni short</div>
+    <div>Kâr koruma (short): ${C.trail ? `OKX'te görünen PnL en geç %${Math.round((+C.trail_act || 0) * 100)} olunca (${lev}x'te fiyatın yaklaşık %${((+C.trail_act || 0) * 100 / lev).toFixed(0)} düşmesi) stop kâra çekilir, sonra zirve PnL'in ${Math.round((+C.trail_gap || 0) * 100)} puan gerisinden izler. Hedefi yakın işlemlerde daha erken başlar.` : "kapalı"}</div>
+    <div>Long: iz süren stop yok; +1R'de stop küçük kâra çekilir.</div>
     <div class="muted" style="margin-top:4px">Bu ayarlar sadece senin onayınla değişir.</div></div>`;
   let paper = "";
   if (P) { const S = P.summary || {}, m0 = (x) => !isFinite(x) ? "–" : (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2) + "$";
