@@ -123,6 +123,9 @@ details.hyp>summary{font-size:13.5px}
 .nt{font-weight:650;font-size:14px}.nb{font-size:13.5px;line-height:1.4;margin-top:2px}
 .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .kc{background:var(--chip);border-radius:10px;padding:7px 9px}.kc b{font-size:16px}
+.brow{display:flex;align-items:flex-end;gap:6px}.brow.r{justify-content:flex-end}
+.brow .bub{max-width:80%}
+.av{width:30px;height:30px;flex:none}
 </style>
 </head>
 <body>
@@ -622,7 +625,9 @@ async function loadAgent() {
   const card = `<div class="perf"><div class="top"><span class="coin" style="font-size:15px">Kâşif toplamı (kâğıt)</span><div class="score"><b style="font-size:17px" class="${cls(+S.sum_r)}">${r2(+S.sum_r)}</b><div class="muted">kapananlar</div></div></div>
     <div class="pk"><span>Kapanan: <b>${S.closed || 0}</b></span><span>Açık: <b>${S.open || 0}</b></span><span>Kazanan: <b>${S.win == null ? "–" : "%" + Math.round(S.win * 100)}</b></span><span>Ort.: <b class="${cls(+S.avg_pct)}">${p2(S.avg_pct)}</b></span><span>Long: <b class="${cls(+S.long_r)}">${r2(+S.long_r)}</b></span><span>Short: <b class="${cls(+S.short_r)}">${r2(+S.short_r)}</b></span><span>Açıkların anlık durumu: <b class="${cls(+S.unreal_r)}">${r2(+S.unreal_r)}</b></span></div>
     <div class="muted" style="font-size:12px;margin-top:6px">1R = işlem başı risk (örn. 1 USDT riskle açılsaydı 1R = 1 USDT). Komisyon/kayma düşülür.</div></div>`;
-  const bub = (k, t) => { const side = k === "Kâşif" ? "l" : k === "Denetçi" ? "r" : "c"; return `<div class="bub ${side}"><div class="who">${esc(k)}</div><div>${esc(t)}</div></div>`; };
+  const AV = { "Kâşif": `<svg class="av" width="30" height="30" style="width:30px;height:30px;flex:none" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#dbe8fc"/><circle cx="20" cy="24" r="11" fill="#f3d2b0"/><ellipse cx="20" cy="15" rx="15" ry="3.2" fill="#8a6a3d"/><path d="M10 15 Q11 5 20 5 Q29 5 30 15 Z" fill="#b08a52"/><rect x="10.5" y="12" width="19" height="2.4" fill="#6d5230"/><circle cx="16" cy="24" r="1.8" fill="#1f1d1a"/><circle cx="24" cy="24" r="1.8" fill="#1f1d1a"/><path d="M16.5 28.5 Q20 31 23.5 28.5" fill="none" stroke="#1f1d1a" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    "Denetçi": `<svg class="av" width="30" height="30" style="width:30px;height:30px;flex:none" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f6ecc9"/><circle cx="20" cy="23" r="11" fill="#e9c6a2"/><path d="M9 20 Q11 9 20 9 Q29 9 31 20 Q27 14 20 14 Q13 14 9 20 Z" fill="#3a3a40"/><circle cx="16" cy="23" r="3.4" fill="#fff" stroke="#1f1d1a" stroke-width="1.2"/><circle cx="24" cy="23" r="3.4" fill="#fff" stroke="#1f1d1a" stroke-width="1.2"/><path d="M19.4 23 L20.6 23" stroke="#1f1d1a" stroke-width="1.2"/><circle cx="16" cy="23.5" r="1.2" fill="#1f1d1a"/><circle cx="24" cy="23.5" r="1.2" fill="#1f1d1a"/><path d="M17 29 L23 28.6" stroke="#1f1d1a" stroke-width="1.3" stroke-linecap="round"/></svg>` };
+  const bub = (k, t) => { const side = k === "Kâşif" ? "l" : k === "Denetçi" ? "r" : "c"; const body = `<div class="bub ${side}"><div class="who">${esc(k)}</div><div>${esc(t)}</div></div>`; return AV[k] ? `<div class="brow ${side}">${side === "l" ? AV[k] + body : body + AV[k]}</div>` : body; };
   const runs = []; if (today && Array.isArray(today.sade)) for (const x of today.sade) { if (!runs.length || (x.k === "Özet" && runs[runs.length - 1].length)) runs.push([]); runs[runs.length - 1].push(x); }
   const lastRun = runs.length ? runs[runs.length - 1] : [];
   const sade = lastRun.length ? (runs.length > 1 ? `<div class="muted" style="font-size:12px;margin-top:6px">Son çalışma (bugün ${runs.length}. çalışma)</div>` : "") + lastRun.map((x) => bub(x.k || "", x.t || "")).join("")
@@ -656,13 +661,25 @@ async function loadAgent() {
   const exps = (A.exp_trades || []).slice(0, 40).map((p) => `<div class="pos"><span><b>${esc(p.symbol.replace("-USDT-SWAP", ""))}</b> <span class="${p.side === "LONG" ? "ok" : "no"}">${p.side}</span> <span class="muted">${esc(p.setup || "")} · ${dt(p.entry_cycle_ms + 14400000)}</span></span>
     <span style="text-align:right">${p.status === "CLOSED" ? `<b class="${cls(p.pnl_r)}">${r2(p.pnl_r)}</b><br><span class="muted">${esc(p.exit_reason || "")}</span>` : `<span class="muted">açık</span><br><b class="${cls(p.unreal_r)}">${r2(p.unreal_r)}</b>`}</span></div>`).join("");
   const nAct = (A.hyps || []).filter((h) => h.status === "ACTIVE").length, nQ = (A.hyps || []).filter((h) => h.status === "QUEUED").length, nP = (A.hyps || []).filter((h) => h.status === "PROMOTED").length;
-  const sec = (title, right, body) => `<details class="sec"><summary><span>${title}</span><span class="r">${right}</span></summary><div class="secb">${body}</div></details>`;
+  const sec = (title, right, body, open) => `<details class="sec"${open ? " open" : ""}><summary><span>${title}</span><span class="r">${right}</span></summary><div class="secb">${body}</div></details>`;
   box.innerHTML = `<div class="muted" style="font-size:12px;margin:2px 2px 6px">Kâğıt üzerinde, gerçek emir yok · her gün 12:10 · son veri ${dt(A.last_cycle_ms ? A.last_cycle_ms + 14400000 : 0)}</div>${tnote}
+    ${sec("Kâşif'e yaz", `${(A.inbox || []).filter((m) => !m.reply).length ? (A.inbox || []).filter((m) => !m.reply).length + " cevap bekliyor" : "soru, fikir, görev"}`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Kâşif mesajını bir sonraki çalışmasında (her gün 12:10) okur ve cevaplar. Gerçek parayla ilgili kurallar değişmez; onlar sadece senin onayınla değişir.</div>
+      <textarea id="kmsg" maxlength="1000" rows="3" placeholder="Örn: Bugün BTC'deki toparlanma için long fırsatı var mı?" style="width:100%;font:inherit;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-sizing:border-box"></textarea>
+      <div id="kmsgerr" aria-live="polite" style="font-size:12.5px;color:var(--short);min-height:16px"></div>
+      <button class="btn" id="kmsgbtn" style="width:100%;font-size:15px;padding:10px">Gönder</button>
+      ${(A.inbox || []).map((m) => `<div style="margin-top:10px"><div class="brow r"><div class="bub r"><div class="who">Sen · ${dt(Date.parse(m.created_at))}</div><div>${esc(m.text)}</div></div></div>${m.reply ? `<div class="brow l">${AV["Kâşif"]}<div class="bub l"><div class="who">Kâşif</div><div>${esc(m.reply)}</div></div></div>` : `<div class="muted" style="font-size:12px;text-align:right">Kâşif'in sonraki çalışmasında cevaplanacak</div>`}</div>`).join("")}`, (A.inbox || []).some((m) => m.reply && Date.now() - Date.parse(m.replied_at || 0) < 864e5))}
     ${sec("Kâşif'in işlemleri", `<b class="${cls(+S.sum_r)}">${r2(+S.sum_r)}</b> · ${S.closed || 0} kapanan, ${S.open || 0} açık`, card.replace('<div class="perf">', '<div>') + (trades || `<div class="muted" style="font-size:13px">Henüz işlem yok.</div>`))}
     ${sec("Deney laboratuvarı", `${nAct} deneniyor · ${nQ} sırada${nP ? " · " + nP + " başarılı" : ""}`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Her strateji 4 saatte bir kendi kâğıt işlemlerini açar. Yeterli işlemden sonra kötüler elenir, iyiler kural defterine girer. Deney toplamı: ${E.closed ? `<b class="${cls(+E.sum_r)}">${r2(+E.sum_r)}</b> (${E.closed} kapanan)` : "henüz kapanan işlem yok"}</div>${hyps || `<div class="muted" style="font-size:13px">Henüz deney yok.</div>`}${exps ? `<details><summary>Deney işlemleri (${(E.closed || 0)} kapanan, ${(E.open || 0)} açık)</summary>${exps}</details>` : ""}`)}
     ${(A.requests || []).length ? sec("Kâşif'in istekleri", `${(A.requests || []).filter((r) => r.status === "BEKLIYOR").length} bekliyor`, (A.requests || []).map((r) => `<div class="pos" style="display:block"><b>${esc(r.title)}</b> <span class="muted">${esc(r.kind)} · ${r.status === "BEKLIYOR" ? "bekliyor" : esc(r.status.toLowerCase())}</span><div style="font-size:12.5px;line-height:1.4;margin-top:3px">${esc(r.detail)}</div>${r.denetci ? `<div class="muted" style="font-size:12px;margin-top:3px">Denetçi: ${esc(r.denetci)}</div>` : ""}${r.answer ? `<div style="font-size:12px;margin-top:3px"><b>Yanıt:</b> ${esc(r.answer)}</div>` : ""}</div>`).join("")) : ""}
     ${past ? sec("Geçmiş günler", `${notes.length - 1} gün`, past) : ""}
     ${ks || pb || kb ? sec("Öğrenilenler", "hafıza · kurallar · kitaplar", ks + pb + kb) : ""}`;
+  const kb2 = $("kmsgbtn"), kt = $("kmsg"), ke = $("kmsgerr");
+  if (kb2) { kt.setAttribute("aria-describedby", "kmsgerr"); kt.oninput = () => { ke.textContent = ""; };
+    kb2.onclick = async () => { const t = kt.value.trim(); if (!t) { ke.textContent = "Önce bir mesaj yaz."; return; }
+      kb2.disabled = true; kb2.textContent = "Gönderiliyor…";
+      try { const r = await (await api("", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mesaj: t }) })).json();
+        if (r && r.ok) { await loadAgent(); } else { ke.textContent = r && r.error === "too_many" ? "Bugün çok mesaj gönderildi, yarın tekrar dene." : "Gönderilemedi, tekrar dene."; kb2.disabled = false; kb2.textContent = "Gönder"; } }
+      catch (er) { ke.textContent = "Gönderilemedi: " + er.message; kb2.disabled = false; kb2.textContent = "Gönder"; } }; }
 }
 
 function bindFilters() {
