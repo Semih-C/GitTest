@@ -110,6 +110,19 @@ details.sec[open]>summary::after{transform:rotate(90deg)}
 .hypb .hh{font-weight:650;font-size:12.5px;margin-top:8px;opacity:.85}
 details.hyp{border-top:1px solid var(--line);padding:7px 0}
 details.hyp>summary{font-size:13.5px}
+.bell{margin-left:auto;position:relative;border:0;background:var(--chip);color:var(--ink);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer;flex:none}
+#bellbadge{position:absolute;top:-4px;right:-4px;background:#d93636;color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.nfilt{display:flex;gap:6px;overflow-x:auto;margin:12px 0 2px;padding-bottom:2px}
+.nfilt button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;white-space:nowrap;cursor:pointer}
+.nfilt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.nfilt button.on .muted{color:var(--bg);opacity:.7}
+.nday{font-weight:700;font-size:13px;margin:14px 2px 6px;color:var(--muted)}
+.nitem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:6px 0}
+.nitem.new{border-left:3px solid #d93636}
+.nh{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.nchip{color:#fff;font-size:11px;font-weight:650;padding:2px 8px;border-radius:999px}
+.nt{font-weight:650;font-size:14px}.nb{font-size:13.5px;line-height:1.4;margin-top:2px}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kc{background:var(--chip);border-radius:10px;padding:7px 9px}.kc b{font-size:16px}
 </style>
 </head>
 <body>
@@ -117,6 +130,7 @@ details.hyp>summary{font-size:13.5px}
   <header>
     <div class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 7-9"/><circle cx="20" cy="6" r="1.6" fill="#fff"/></svg></div>
     <div><h1>Claude Sinyal</h1><div class="muted">OKX USDT kaldıraçlı kontratlar · 4 saatlik tarama + saatlik onay</div></div>
+    <button class="bell" id="bell" aria-label="Bildirimler"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="bellbadge" hidden></span></button>
   </header>
 
   <div class="notice" id="keybox" hidden></div>
@@ -133,6 +147,7 @@ details.hyp>summary{font-size:13.5px}
   <div id="tab-lab" hidden></div>
   <div id="tab-live" hidden></div>
   <div id="tab-agent" hidden></div>
+  <div id="tab-notif" hidden></div>
   <div id="tab-sig">
   <div class="times" id="times"></div>
 
@@ -393,8 +408,44 @@ function drawChart(w, s) {
   el.addEventListener("pointerdown", show); el.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse" || e.buttons || !tip.hidden) show(e); });
   el.addEventListener("touchmove", show, { passive: true }); el.addEventListener("pointerleave", hide); el.addEventListener("touchend", () => setTimeout(hide, 1500));
 }
+const NSRC = { kasif: ["Kâşif", "#3b82f6"], canli: ["Canlı işlem", "#c96442"], tarama: ["Tarama", "#6f6a62"], uyari: ["Piyasa uyarısı", "#a26b00"], diger: ["Diğer", "#6f6a62"] };
+let NOTIFS = null, NFILT = "all";
+const nSeen = () => { try { return +localStorage.getItem("notifSeen") || 0; } catch { return 0; } };
+const nSetSeen = (v) => { try { localStorage.setItem("notifSeen", String(v)); } catch {} };
+async function notifBadge() {
+  NOTIFS = await (await api("?notif=1", { cache: "no-store" })).json();
+  const mx = NOTIFS.reduce((a, n) => Math.max(a, +n.ts_ms), 0);
+  if (!nSeen()) nSetSeen(mx);
+  const k = NOTIFS.filter((n) => +n.ts_ms > nSeen()).length, b = $("bellbadge");
+  b.hidden = !k; b.textContent = k > 99 ? "99+" : String(k);
+}
+async function loadNotif() {
+  const box = $("tab-notif"); if (!NOTIFS) box.innerHTML = `<div class="notice">Yükleniyor…</div>`;
+  NOTIFS = await (await api("?notif=1", { cache: "no-store" })).json();
+  const seen = nSeen(), mx = NOTIFS.reduce((a, n) => Math.max(a, +n.ts_ms), 0);
+  const draw = () => {
+    const list = NOTIFS.filter((n) => NFILT === "all" || n.source === NFILT);
+    const dayKey = (ms) => new Date(ms).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" });
+    const today = dayKey(Date.now()), yest = dayKey(Date.now() - 864e5);
+    let last = "", html = "";
+    for (const n of list) {
+      const d = dayKey(+n.ts_ms);
+      if (d !== last) { last = d; html += `<div class="nday">${d === today ? "Bugün" : d === yest ? "Dün" : tr(+n.ts_ms, { day: "numeric", month: "long", weekday: "long" })}</div>`; }
+      const [lab, col] = NSRC[n.source] || NSRC.diger;
+      html += `<div class="nitem${+n.ts_ms > seen ? " new" : ""}"><div class="nh"><span class="nchip" style="background:${col}">${lab}</span><span class="muted">${tr(+n.ts_ms, { hour: "2-digit", minute: "2-digit" })}</span></div><div class="nt">${esc(n.title)}</div><div class="nb">${esc(n.body).replace(/\n/g, "<br>")}</div></div>`;
+    }
+    const cnt = (k) => NOTIFS.filter((n) => k === "all" || n.source === k).length;
+    const chip = (k, lab) => `<button data-f="${k}" class="${NFILT === k ? "on" : ""}">${lab} <span class="muted">${cnt(k)}</span></button>`;
+    box.innerHTML = `<div class="nfilt">${chip("all", "Tümü")}${chip("kasif", "Kâşif")}${chip("canli", "Canlı")}${chip("tarama", "Tarama")}${chip("uyari", "Uyarı")}</div>
+      <div class="muted" style="font-size:12px;margin:4px 2px 8px">Son 45 günün bildirimleri. Telefona gelmese bile burada görünür.</div>${html || `<div class="notice">Bu türde bildirim yok.</div>`}`;
+    box.querySelector(".nfilt").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; NFILT = b.dataset.f; draw(); };
+  };
+  draw();
+  nSetSeen(mx); $("bellbadge").hidden = true;
+}
 function bindTabs() {
-  const ids = { sig: "tab-sig", perf: "tab-perf", lab: "tab-lab", live: "tab-live", agent: "tab-agent" };
+  const ids = { sig: "tab-sig", perf: "tab-perf", lab: "tab-lab", live: "tab-live", agent: "tab-agent", notif: "tab-notif" };
+  $("bell").onclick = () => { [...$("tabs").children].forEach((x) => x.classList.remove("on")); for (const id of Object.values(ids)) $(id).hidden = id !== "tab-notif"; loadNotif().catch((er) => { $("tab-notif").innerHTML = `<div class="notice">Veri alınamadı: ${esc(er.message)}</div>`; }); };
   $("tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
     [...$("tabs").children].forEach((x) => x.classList.toggle("on", x === b));
     for (const [k, id] of Object.entries(ids)) $(id).hidden = k !== b.dataset.t;
@@ -518,18 +569,41 @@ const LIVE_INFO = {
 };
 async function loadLive() {
   const box = $("tab-live"); box.innerHTML = `<div class="notice">Yükleniyor…</div>`;
-  const P = await (await api("?paper=1", { cache: "no-store" })).json();
-  const m0 = (x) => !isFinite(x) ? "–" : (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2) + "$", cls = (x) => x >= 0 ? "ok" : "no";
+  const [L, P] = await Promise.all([api("?live=1", { cache: "no-store" }).then((r) => r.json()), api("?paper=1", { cache: "no-store" }).then((r) => r.json()).catch(() => null)]);
+  const u2 = (x) => x == null || !isFinite(x) ? "–" : (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2), cls = (x) => x >= 0 ? "ok" : "no";
   const dt = (ms) => ms ? tr(ms, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "–";
-  const S = P.summary || {};
-  const cards = ["F", "OI", "EARLY"].map((k) => { const s = S[k] || { closed: 0, open: 0, net: 0, unreal: 0 }; return `<div class="perf">
-    <div class="top"><span class="coin" style="font-size:15px">${esc(LIVE_INFO[k].name)}</span><div class="score"><b style="font-size:17px" class="${cls(s.net)}">${m0(+s.net)}</b><div class="muted">kapananlar</div></div></div>
-    <div class="muted" style="font-size:12.5px;margin-top:4px">${esc(LIVE_INFO[k].desc)}</div>
-    <div class="pk"><span>Kapanan: <b>${s.closed}</b></span><span>Açık: <b>${s.open}</b></span><span>Ort.: <b class="${cls(+s.avg)}">${s.avg == null ? "–" : m0(+s.avg)}</b></span><span>Kazanan: <b>${s.win == null ? "–" : "%" + Math.round(s.win * 100)}</b></span><span>Açıkların anlık durumu: <b class="${cls(+s.unreal)}">${m0(+s.unreal)}</b></span></div></div>`; }).join("");
-  const pos = (P.positions || []).slice(0, 80).map((p) => `<div class="pos"><span><b>${esc(p.symbol.replace("-USDT-SWAP", ""))}</b> <span class="muted">${p.strategy} · ${dt(p.signal_close_ms)}</span><br><span class="muted">giriş ${px(p.entry)} · stop ${px(p.stop)} · hedef ${px(p.target)}</span></span>
-    <span style="text-align:right">${p.status === "CLOSED" ? `<b class="${cls(p.net_usd)}">${m0(p.net_usd)}</b><br><span class="muted">${esc(p.exit_reason || "")}</span>` : `<span class="muted">açık</span><br><b class="${cls(p.unreal_usd)}">${m0(p.unreal_usd)}</b>`}</span></div>`).join("");
-  box.innerHTML = `<div class="notice" style="font-size:13px"><b>Gerçek emir yok.</b> Bu sekme, araştırmada iki dönemde de artı çıkan iki kuralı her 4 saatte bir canlı piyasada sanal olarak işletiyor. Her işlem 100$; komisyon, kayma ve fonlama düşülüyor. Başlangıç: ${dt(P.start_ms)} · son tarama: ${dt(P.finished_ms)}. Anlamlı bir sonuç için en az 4–8 hafta gerekir.</div>${cards}
-    <div class="perf"><div style="font-weight:650;font-size:14px;margin-bottom:4px">İşlemler</div>${pos || `<div class="muted" style="font-size:13px">Henüz işlem yok.</div>`}</div>`;
+  const sec = (title, right, body, open) => `<details class="sec"${open ? " open" : ""}><summary><span>${title}</span><span class="r">${right}</span></summary><div class="secb">${body}</div></details>`;
+  const Pd = L.periods || {}, C = L.cfg || {}, op = L.open || [], cl = L.closed || [];
+  const upl = op.reduce((a, p) => a + (+p.upl || 0), 0), risk = op.reduce((a, p) => a + (+p.risk || 0), 0);
+  const cell = (lab, x) => `<div class="kc"><div class="muted">${lab}</div><b class="${cls(+(x && x.pnl))}">${x ? u2(+x.pnl) : "–"}</b><div class="muted">${x ? x.n + " işlem" + (x.n ? " · " + x.win + " kâr" : "") : ""}</div></div>`;
+  const head = `<div class="perf"><div class="top"><span class="coin" style="font-size:15px">Gerçek hesap (OKX)</span><div class="score"><b style="font-size:19px">${L.equity == null ? "–" : (+L.equity).toFixed(2)}</b><div class="muted">USDT bakiye</div></div></div>
+    <div class="muted" style="font-size:12px;margin:2px 0 8px">Bakiye son güncelleme ${dt(L.equity_ms)} · bot ${C.mode === "live" ? "<b class='ok'>açık</b>" : esc(String(C.mode || "?"))} · son kontrol ${dt(C.last_run_ms)}</div>
+    <div class="kgrid">${cell("Bugün", Pd.today)}${cell("Son 7 gün", Pd.d7)}${cell("Son 30 gün", Pd.d30)}${cell("Toplam", Pd.all)}</div>
+    <div class="pk" style="margin-top:8px"><span>Açık: <b>${op.length}</b> pozisyon</span><span>Anlık durum: <b class="${cls(upl)}">${u2(upl)} USDT</b></span><span>Toplam risk: <b>${risk.toFixed(2)} USDT</b></span></div>
+    <div class="muted" style="font-size:11.5px;margin-top:6px">Kapanan işlemlerde OKX'in bildirdiği gerçekleşen kâr/zarar (komisyon ve fonlama dahil), USDT.</div></div>`;
+  const opRows = op.map((p) => `<div class="pos"><span><b>${esc(p.symbol.replace("-USDT-SWAP", ""))}</b> <span class="${p.side === "LONG" ? "ok" : "no"}">${p.side}</span> <span class="muted">${esc(p.strategies || "")} · ${dt(p.opened_ms)}${p.locked ? " · kâr kilitli" : ""}</span><br><span class="muted">giriş ${px(p.entry)} · stop ${px(p.stop)} · hedef ${px(p.target)} · risk ${p.risk} USDT</span></span>
+    <span style="text-align:right"><b class="${cls(+p.upl)}">${u2(+p.upl)}</b><br><span class="muted">USDT</span></span></div>`).join("");
+  const clRows = cl.map((p) => `<div class="pos"><span><b>${esc(p.symbol.replace("-USDT-SWAP", ""))}</b> <span class="${p.side === "LONG" ? "ok" : "no"}">${p.side}</span> <span class="muted">${esc(p.strategies || "")} · ${dt(p.closed_ms)}</span><br><span class="muted">${esc(p.reason || "")} · giriş ${px(p.entry)} → çıkış ${px(p.exit)}</span></span>
+    <span style="text-align:right"><b class="${cls(+p.pnl)}">${u2(+p.pnl)}</b><br><span class="muted">USDT</span></span></div>`).join("");
+  const sd = (x, lab) => x ? `<span>${lab}: <b>${x.n}</b> işlem · <b class="${cls(+x.pnl)}">${u2(+x.pnl)} USDT</b>${x.n ? " · %" + Math.round(100 * x.win / x.n) + " kârlı" : ""}</span>` : "";
+  const cfg = `<div style="font-size:13px;line-height:1.6">
+    <div><b>Short</b> (fonlama oranı ≥ %${((+C.fr_min || 0) * 100).toFixed(2)}): işlem başı risk <b>${C.risk_usdt} USDT</b>, hedef ${C.target_r}R</div>
+    <div><b>Long</b> (L4): işlem başı risk <b>${C.long_risk_usdt} USDT</b>, aynı anda en fazla ${C.long_max_open}</div>
+    <div>Kaldıraç <b>${C.leverage}x</b> · en fazla <b>${C.max_open}</b> açık pozisyon · bir taramada en fazla ${C.max_new_per_cycle} yeni</div>
+    <div>Kâr kilidi: ${C.trail ? `fiyat lehine %${Math.round((+C.trail_act || 0) * 100)} gidince stop kâra (en az %${Math.round((+C.trail_floor || 0) * 100)}), sonra zirvenin %${Math.round((+C.trail_gap || 0) * 100)} gerisinden takip` : "kapalı"}</div>
+    <div class="muted" style="margin-top:4px">Bu ayarlar sadece senin onayınla değişir.</div></div>`;
+  let paper = "";
+  if (P) { const S = P.summary || {}, m0 = (x) => !isFinite(x) ? "–" : (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2) + "$";
+    const cards = ["F", "OI", "EARLY"].map((k) => { const s = S[k] || { closed: 0, open: 0, net: 0, unreal: 0 }; return `<div style="padding:6px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between"><b>${esc(LIVE_INFO[k].name)}</b><b class="${cls(+s.net)}">${m0(+s.net)}</b></div>
+      <div class="muted" style="font-size:12px">${esc(LIVE_INFO[k].desc)}</div><div class="muted" style="font-size:12px">${s.closed} kapanan · ${s.open} açık${s.win == null ? "" : " · %" + Math.round(s.win * 100) + " kazanan"} · açıkların anlık durumu ${m0(+s.unreal)}</div></div>`; }).join("");
+    const pos = (P.positions || []).slice(0, 60).map((p) => `<div class="pos"><span><b>${esc(p.symbol.replace("-USDT-SWAP", ""))}</b> <span class="muted">${p.strategy} · ${dt(p.signal_close_ms)}</span></span>
+      <span style="text-align:right">${p.status === "CLOSED" ? `<b class="${cls(p.net_usd)}">${m0(p.net_usd)}</b> <span class="muted">${esc(p.exit_reason || "")}</span>` : `<span class="muted">açık</span> <b class="${cls(p.unreal_usd)}">${m0(p.unreal_usd)}</b>`}</span></div>`).join("");
+    paper = sec("Kâğıt takip (gerçek para yok)", "3 kural · sanal 100$", `<div class="muted" style="font-size:12.5px;margin-bottom:4px">Aynı kuralları sanal 100$ ile izleyen karşılaştırma. Başlangıç ${dt(P.start_ms)}.</div>${cards}${pos ? `<details><summary class="muted">Kâğıt işlemler</summary>${pos}</details>` : ""}`); }
+  box.innerHTML = head
+    + sec("Açık pozisyonlar", `${op.length} açık · <b class="${cls(upl)}">${u2(upl)}</b>`, opRows || `<div class="muted" style="font-size:13px">Şu an açık pozisyon yok.</div>`, true)
+    + sec("Kapanan işlemler", `son ${cl.length}`, `<div class="pk" style="margin-bottom:6px">${sd(Pd.short, "Short")}${sd(Pd.long, "Long")}</div>${clRows || `<div class="muted">Henüz yok.</div>`}`)
+    + sec("Botun kuralları", `risk ${C.risk_usdt}/${C.long_risk_usdt} USDT · ${C.leverage}x`, cfg)
+    + paper;
 }
 
 async function loadAgent() {
@@ -606,8 +680,9 @@ function bindFilters() {
   if ("serviceWorker" in navigator) { try { await navigator.serviceWorker.register("sw.js"); } catch (e) {} }
   if (!getKey()) { showKey(); return; }
   pushState().catch(() => {});
+  notifBadge().catch(() => {});
   try { await load(); } catch (e) { if (getKey()) $("last").textContent = "Veri alınamadı: " + e.message; }
-  setInterval(() => { if (!document.hidden && !polling) load().catch(() => {}); }, 5 * 60e3);
+  setInterval(() => { if (!document.hidden && !polling) { load().catch(() => {}); notifBadge().catch(() => {}); } }, 5 * 60e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !polling) load().catch(() => {}); });
 })();
 </script>
