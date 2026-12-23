@@ -121,6 +121,7 @@ details.hyp>summary{font-size:13.5px}
 .nh{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
 .nchip{color:#fff;font-size:11px;font-weight:650;padding:2px 8px;border-radius:999px}
 .nt{font-weight:650;font-size:14px}.nb{font-size:13.5px;line-height:1.4;margin-top:2px}
+.office{margin:10px 0 8px}
 .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .kc{background:var(--chip);border-radius:10px;padding:7px 9px}.kc b{font-size:16px}
 .brow{display:flex;align-items:flex-end;gap:6px}.brow.r{justify-content:flex-end}
@@ -662,7 +663,37 @@ async function loadAgent() {
     <span style="text-align:right">${p.status === "CLOSED" ? `<b class="${cls(p.pnl_r)}">${r2(p.pnl_r)}</b><br><span class="muted">${esc(p.exit_reason || "")}</span>` : `<span class="muted">açık</span><br><b class="${cls(p.unreal_r)}">${r2(p.unreal_r)}</b>`}</span></div>`).join("");
   const nAct = (A.hyps || []).filter((h) => h.status === "ACTIVE").length, nQ = (A.hyps || []).filter((h) => h.status === "QUEUED").length, nP = (A.hyps || []).filter((h) => h.status === "PROMOTED").length;
   const sec = (title, right, body, open) => `<details class="sec"${open ? " open" : ""}><summary><span>${title}</span><span class="r">${right}</span></summary><div class="secb">${body}</div></details>`;
-  box.innerHTML = `<div class="muted" style="font-size:12px;margin:2px 2px 6px">Kâğıt üzerinde, gerçek emir yok · her gün 12:10 · son veri ${dt(A.last_cycle_ms ? A.last_cycle_ms + 14400000 : 0)}</div>${tnote}
+  const nowI = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Istanbul" })), hh = nowI.getHours() + nowI.getMinutes() / 60, night = hh < 7 || hh >= 19;
+  const lastNote = today ? Date.parse(today.created_at || 0) : 0, busy = hh >= 12.15 && hh < 12.9;
+  const nextRun = hh < 12.15 ? "bugün 12:10" : "yarın 12:10";
+  const nAct2 = (A.hyps || []).filter((h) => h.status === "ACTIVE").length, unread = (A.inbox || []).filter((m) => m.kimden === "kasif" && !m.reply).length;
+  const office = `<div class="office"><svg viewBox="0 0 380 190" width="100%" role="img" aria-label="Kâşif ve Denetçi'nin ofisi">
+    <rect x="0" y="0" width="380" height="190" rx="14" fill="${night ? "#2b2f45" : "#fdf6e8"}"/>
+    <rect x="0" y="140" width="380" height="50" fill="${night ? "#3a3550" : "#ead9bb"}"/>
+    <rect x="18" y="16" width="86" height="60" rx="6" fill="${night ? "#1a1d33" : "#bfe3f7"}" stroke="#8a6a3d" stroke-width="3"/>
+    <line x1="61" y1="16" x2="61" y2="76" stroke="#8a6a3d" stroke-width="2"/><line x1="18" y1="46" x2="104" y2="46" stroke="#8a6a3d" stroke-width="2"/>
+    ${night ? `<circle cx="84" cy="30" r="8" fill="#f4e7a1"/><circle cx="88" cy="27" r="7" fill="#1a1d33"/><circle cx="32" cy="58" r="1.5" fill="#fff"/><circle cx="46" cy="26" r="1.2" fill="#fff"/><circle cx="78" cy="62" r="1.3" fill="#fff"/>` : `<circle cx="84" cy="30" r="9" fill="#f6c443"/><ellipse cx="38" cy="60" rx="12" ry="5" fill="#fff"/><ellipse cx="46" cy="57" rx="8" ry="5" fill="#fff"/>`}
+    <rect x="124" y="8" width="132" height="54" rx="6" fill="#fff" stroke="#cfc6b5"/>
+    <text x="190" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#5a5345">DENEY PANOSU</text>
+    <text x="134" y="35" font-size="10" fill="#1f8a5b">● ${nAct2} deney çalışıyor</text>
+    <text x="134" y="47" font-size="10" fill="#a26b00">● ${(A.hyps || []).filter((h) => h.status === "QUEUED").length} sırada bekliyor</text>
+    <text x="134" y="58" font-size="10" fill="#c2413a">● ${(A.hyps || []).filter((h) => h.status === "KILLED").length} elendi</text>
+    <rect x="276" y="30" width="22" height="30" rx="3" fill="#c96442"/><path d="M287 30 Q281 16 287 10 Q293 16 287 30" fill="#4c9a5b"/><path d="M287 30 Q276 22 274 14 Q284 18 287 30" fill="#5fb06e"/><path d="M287 30 Q298 22 300 14 Q290 18 287 30" fill="#5fb06e"/>
+    <rect x="316" y="18" width="46" height="46" rx="23" fill="#fff" stroke="#cfc6b5"/><line x1="339" y1="41" x2="339" y2="31" stroke="#1f1d1a" stroke-width="2.5" stroke-linecap="round" transform="rotate(${(nowI.getHours() % 12) * 30 + nowI.getMinutes() / 2} 339 41)"/><line x1="339" y1="41" x2="339" y2="25" stroke="#c96442" stroke-width="1.6" stroke-linecap="round" transform="rotate(${nowI.getMinutes() * 6} 339 41)"/><circle cx="339" cy="41" r="2" fill="#1f1d1a"/>
+    <rect x="20" y="112" width="340" height="10" rx="3" fill="#a5784a"/><rect x="34" y="122" width="8" height="40" fill="#8a6440"/><rect x="338" y="122" width="8" height="40" fill="#8a6440"/>
+    <rect x="58" y="78" width="66" height="34" rx="4" fill="#1f1d1a"/><rect x="62" y="82" width="58" height="26" rx="2" fill="${busy ? "#123a2b" : "#22252f"}"/>
+    ${busy ? `<polyline points="64,102 72,96 80,99 88,90 96,93 104,86 116,88" fill="none" stroke="#5be08f" stroke-width="2"/>` : `<text x="91" y="99" text-anchor="middle" font-size="9" fill="#7d8597">uyku modu</text>`}
+    <rect x="86" y="112" width="10" height="4" fill="#1f1d1a"/>
+    ${AV["Kâşif"].replace('class="av" width="30" height="30" style="width:30px;height:30px;flex:none" ', 'x="134" y="64" width="48" height="48" ')}
+    ${busy ? "" : `<text x="184" y="80" font-size="12" font-weight="700" fill="#7d8597">z</text><text x="192" y="72" font-size="15" font-weight="700" fill="#7d8597">Z</text>`}
+    <rect x="248" y="96" width="14" height="16" rx="3" fill="#fff" stroke="#8a6a3d"/><path d="M262 100 q6 4 0 8" fill="none" stroke="#8a6a3d" stroke-width="1.5"/>${busy ? `<path d="M252 92 q3 -5 0 -9 M258 92 q3 -5 0 -9" fill="none" stroke="#b9a98d" stroke-width="1.4"/>` : ""}
+    ${AV["Denetçi"].replace('class="av" width="30" height="30" style="width:30px;height:30px;flex:none" ', 'x="282" y="64" width="48" height="48" ')}
+    <rect x="198" y="92" width="26" height="20" rx="2" fill="#f6f1e4" stroke="#8a8478"/><path d="M202 99 l3 3 l5 -6 M202 107 l3 3 l5 -6" fill="none" stroke="#1f8a5b" stroke-width="1.6"/>
+    <rect x="${busy ? 96 : 120}" y="146" width="${busy ? 188 : 140}" height="26" rx="13" fill="${busy ? "#1f8a5b" : night ? "#4a4566" : "#fff"}" stroke="${busy ? "#1f8a5b" : "#cfc6b5"}"/>
+    <text x="190" y="163" text-anchor="middle" font-size="11.5" font-weight="600" fill="${busy ? "#fff" : night ? "#e6e1f5" : "#5a5345"}">${busy ? "Kâşif ve Denetçi şu an çalışıyor" : "Sonraki çalışma: " + nextRun}</text>
+    ${unread ? `<g><circle cx="178" cy="68" r="9" fill="#d93636"/><text x="178" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${unread}</text></g>` : ""}
+  </svg>${unread ? `<div class="muted" style="font-size:12px;text-align:center;margin-top:2px">Kâşif sana ${unread} mesaj yazdı — "Kâşif'e yaz" bölümünde</div>` : ""}</div>`;
+  box.innerHTML = `${office}<div class="muted" style="font-size:12px;margin:2px 2px 6px">Kâğıt üzerinde, gerçek emir yok · her gün 12:10 · son veri ${dt(A.last_cycle_ms ? A.last_cycle_ms + 14400000 : 0)}</div>${tnote}
     ${sec("Kâşif'e yaz", `${(A.inbox || []).filter((m) => !m.reply && m.kimden !== "kasif").length ? (A.inbox || []).filter((m) => !m.reply && m.kimden !== "kasif").length + " cevap bekliyor" : "soru, fikir, görev"}`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Kâşif mesajını bir sonraki çalışmasında (her gün 12:10) okur ve cevaplar. Gerçek parayla ilgili kurallar değişmez; onlar sadece senin onayınla değişir.</div>
       <textarea id="kmsg" maxlength="1000" rows="3" placeholder="Örn: Bugün BTC'deki toparlanma için long fırsatı var mı?" style="width:100%;font:inherit;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-sizing:border-box"></textarea>
       <div id="kmsgerr" aria-live="polite" style="font-size:12.5px;color:var(--short);min-height:16px"></div>
