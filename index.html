@@ -414,6 +414,7 @@ const nSeen = () => { try { return +localStorage.getItem("notifSeen") || 0; } ca
 const nSetSeen = (v) => { try { localStorage.setItem("notifSeen", String(v)); } catch {} };
 async function notifBadge() {
   NOTIFS = await (await api("?notif=1", { cache: "no-store" })).json();
+  if (!Array.isArray(NOTIFS)) { NOTIFS = null; return; }
   const mx = NOTIFS.reduce((a, n) => Math.max(a, +n.ts_ms), 0);
   if (!nSeen()) nSetSeen(mx);
   const k = NOTIFS.filter((n) => +n.ts_ms > nSeen()).length, b = $("bellbadge");
@@ -622,7 +623,10 @@ async function loadAgent() {
     <div class="pk"><span>Kapanan: <b>${S.closed || 0}</b></span><span>Açık: <b>${S.open || 0}</b></span><span>Kazanan: <b>${S.win == null ? "–" : "%" + Math.round(S.win * 100)}</b></span><span>Ort.: <b class="${cls(+S.avg_pct)}">${p2(S.avg_pct)}</b></span><span>Long: <b class="${cls(+S.long_r)}">${r2(+S.long_r)}</b></span><span>Short: <b class="${cls(+S.short_r)}">${r2(+S.short_r)}</b></span><span>Açıkların anlık durumu: <b class="${cls(+S.unreal_r)}">${r2(+S.unreal_r)}</b></span></div>
     <div class="muted" style="font-size:12px;margin-top:6px">1R = işlem başı risk (örn. 1 USDT riskle açılsaydı 1R = 1 USDT). Komisyon/kayma düşülür.</div></div>`;
   const bub = (k, t) => { const side = k === "Kâşif" ? "l" : k === "Denetçi" ? "r" : "c"; return `<div class="bub ${side}"><div class="who">${esc(k)}</div><div>${esc(t)}</div></div>`; };
-  const sade = today && Array.isArray(today.sade) && today.sade.length ? today.sade.map((x) => bub(x.k || "", x.t || "")).join("") : "";
+  const runs = []; if (today && Array.isArray(today.sade)) for (const x of today.sade) { if (!runs.length || (x.k === "Özet" && runs[runs.length - 1].length)) runs.push([]); runs[runs.length - 1].push(x); }
+  const lastRun = runs.length ? runs[runs.length - 1] : [];
+  const sade = lastRun.length ? (runs.length > 1 ? `<div class="muted" style="font-size:12px;margin-top:6px">Son çalışma (bugün ${runs.length}. çalışma)</div>` : "") + lastRun.map((x) => bub(x.k || "", x.t || "")).join("")
+    + runs.slice(0, -1).reverse().map((r, i) => `<details style="margin-top:6px"><summary class="muted">${runs.length - 1 - i}. çalışma</summary><div class="chat">${r.map((x) => bub(x.k || "", x.t || "")).join("")}</div></details>`).join("") : "";
   const tnote = today ? `<div class="perf"><div style="font-weight:650;font-size:14px">Bugün · ${esc(today.day)}${today.regime ? ` · <span class="muted">${esc(today.regime)}</span>` : ""}</div>
     ${sade ? `<div class="chat">${sade}</div>` : ""}
     <details${sade ? "" : " open"}><summary>Ayrıntılı rapor</summary><div style="font-size:13px;margin-top:6px;line-height:1.45">${nl(today.summary)}</div>${dec(today.decisions)}</details></div>` : `<div class="perf muted" style="font-size:13px">İlk günlük analiz henüz yapılmadı (her gün 12:10).</div>`;
