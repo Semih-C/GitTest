@@ -614,11 +614,14 @@ async function loadLive() {
     const pos = (P.positions || []).slice(0, 60).map((p) => `<div class="pos"><span><b>${esc(p.symbol.replace("-USDT-SWAP", ""))}</b> <span class="muted">${p.strategy} · ${dt(p.signal_close_ms)}</span></span>
       <span style="text-align:right">${p.status === "CLOSED" ? `<b class="${cls(p.net_usd)}">${m0(p.net_usd)}</b> <span class="muted">${esc(p.exit_reason || "")}</span>` : `<span class="muted">açık</span> <b class="${cls(p.unreal_usd)}">${m0(p.unreal_usd)}</b>`}</span></div>`).join("");
     paper = sec("Kâğıt takip (gerçek para yok)", "3 kural · sanal 100$", `<div class="muted" style="font-size:12.5px;margin-bottom:4px">Sanal 100$'lık karşılaştırma. <b>Gerçek botla aynı değil:</b> botta fonlama eşiği %0,02, hedef daha uzak (8×ATR), iz süren stop var, süre sınırı yok. İki sonuç doğrudan kıyaslanmaz. Başlangıç ${dt(P.start_ms)}.</div>${cards}${pos ? `<details><summary class="muted">Kâğıt işlemler</summary>${pos}</details>` : ""}`); }
-  box.innerHTML = head
+  box.innerHTML = head + `<div id="botkarne"></div>`
     + sec("Açık pozisyonlar", `${op.length} açık · <b class="${cls(upl)}">${u2(upl)}</b>`, opRows || `<div class="muted" style="font-size:13px">Şu an açık pozisyon yok.</div>`, true)
     + sec("Kapanan işlemler", `son ${cl.length}`, `<div class="pk" style="margin-bottom:6px">${sd(Pd.short, "Short")}${sd(Pd.long, "Long")}</div>${clRows || `<div class="muted">Henüz yok.</div>`}`)
     + sec("Botun kuralları", `risk ${C.risk_usdt}/${C.long_risk_usdt} USDT · ${C.leverage}x`, cfg)
     + paper;
+  api("?agent=1", { cache: "no-store" }).then((r) => r.json()).then((A) => { const K = A && A.bot_kiyas, el = $("botkarne"); if (!K || !el) return;
+    const r = (x) => x == null ? "–" : u2(+x) + "R", row = (l, v, c) => `<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0;font-size:13.5px"><span>${l}</span><b class="${c || ""}">${v}</b></div>`;
+    el.innerHTML = sec("Bot karnesi", `${K.kapanan_short} / ${K.hedef_sayi} short`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Botun seçtiği shortlar, aynı anda rastgele coinlere açılsaydı ne olurdu? 8 Aralık'tan beri ${K.kiyas_islem} işlem, ${K.gun} gün. Aynı çıkış hesabı, fonlama yok.</div>${row("Botun seçtiği", r(K.bot_r), cls(+K.bot_r))}${row("Rastgele short", r(K.rastgele_r), cls(+K.rastgele_r))}${row("Fark (işlem başına)", r(K.fark), cls(+K.fark))}<div class="muted" style="font-size:12.5px;border-top:1px solid var(--line);padding-top:7px">${K.karar === "SAYIM SÜRÜYOR" ? `Henüz hüküm yok. Karar ${K.hedef_sayi} kapanan shortta verilecek; o zamana kadar büyütme yok.` : `<b>${esc(K.karar)}</b>. Karar senin; bot kendiliğinden değişmez.`}</div>`); }).catch(() => {});
 }
 
 let KIO = null;
