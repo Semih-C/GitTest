@@ -134,32 +134,44 @@ details.hyp>summary{font-size:13.5px}
 .brow{display:flex;align-items:flex-end;gap:6px}.brow.r{justify-content:flex-end}
 .brow .bub{max-width:80%}
 .av{width:30px;height:30px;flex:none}
+.seg.alt{margin:10px 0}.seg.alt button{padding:9px 0}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
+.hero .big{font-size:36px;font-weight:750;line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.hero .big small{font-size:15px;font-weight:600;color:var(--muted)}
+.srow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.srow>span:last-child,.srow>b:last-child{text-align:right}
+.ahd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:650;font-size:15px}
+.lnk{all:unset;box-sizing:border-box;cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;padding:8px 0}
+.lnk:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mini{display:flex;background:var(--chip);border-radius:8px;padding:2px}.mini button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:12.5px;padding:6px 10px;border-radius:6px;cursor:pointer}.mini button.on{background:var(--card);font-weight:650}
+[hidden]{display:none!important}#pushbox:empty{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 7-9"/><circle cx="20" cy="6" r="1.6" fill="#fff"/></svg></div>
-    <div><h1>Claude Sinyal</h1><div class="muted">OKX USDT kaldıraçlı kontratlar · 4 saatlik tarama + saatlik onay</div></div>
+    <div><h1>Claude Sinyal</h1><div class="muted">Hesabın, canlı bot ve Kâşif</div></div>
     <button class="bell" id="bell" aria-label="Bildirimler"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="bellbadge" hidden></span></button>
   </header>
 
   <div class="notice" id="keybox" hidden></div>
   <div id="main">
+  <div class="tabs" id="tabs"><button data-t="ana" class="on">Ana</button><button data-t="live">Canlı</button><button data-t="agent">Kâşif</button><button data-t="ars">Araştırma</button></div>
+  <div id="tab-ana"><div id="anabox"><div class="notice">Yükleniyor…</div></div><div class="notice" id="pushbox" hidden></div></div>
+  <div id="tab-live" hidden></div>
+  <div id="tab-agent" hidden></div>
+  <div id="tab-notif" hidden></div>
+  <div id="tab-ars" hidden>
+  <div class="seg alt" id="arsseg"><button data-a="sig" class="on">Sinyaller</button><button data-a="perf">Performans</button><button data-a="lab">Test</button></div>
+  <div id="tab-perf" hidden></div>
+  <div id="tab-lab" hidden></div>
+  <div id="tab-sig">
   <div class="refresh">
     <button class="btn" id="refresh">Verileri yenile</button>
     <div class="progress" id="prog" hidden><i id="progbar" style="width:0%"></i></div>
     <div class="last" id="last">Yükleniyor…</div>
-    <div class="notice" id="pushbox" hidden></div>
   </div>
 
-  <div class="tabs" id="tabs"><button data-t="sig" class="on">Sinyaller</button><button data-t="perf">Performans</button><button data-t="lab">Test</button><button data-t="live">Canlı</button><button data-t="agent">Kâşif</button></div>
-  <div id="tab-perf" hidden></div>
-  <div id="tab-lab" hidden></div>
-  <div id="tab-live" hidden></div>
-  <div id="tab-agent" hidden></div>
-  <div id="tab-notif" hidden></div>
-  <div id="tab-sig">
   <div class="times" id="times"></div>
 
   <div class="filters">
@@ -179,9 +191,6 @@ details.hyp>summary{font-size:13.5px}
 
   <div class="count" id="count"></div>
   <div id="list"></div>
-  </div>
-
-  </div>
   <details>
     <summary>Puan ve rakamlar ne anlama geliyor?</summary>
     <p><b>Puan (1–10):</b> Aynı türdeki sinyallerin son 300 günde 494 kontrattaki gerçek sonuçlarına bakılır (komisyon ve kayma düşülmüş). Ocak–Temmuz ve son 100 gün ayrı ayrı hesaplanır, <b>kötü olanı</b> esas alınır; az örnekli gruplar 5'e doğru çekilir. Şu an en yüksek puan 5. 5 = başa baş, 6 ve üstü = geçmişte kâr ettirmiş, 4 ve altı = geçmişte zarar ettirmiş tür. Her puan, risk edilen tutarın yaklaşık %7'si kadar beklenen sonuç farkıdır.</p>
@@ -191,6 +200,10 @@ details.hyp>summary{font-size:13.5px}
     <p><b>24s hacim</b> yanındaki yüzde, 4 saat önceki 24 saatlik hacme göre değişimdir (yeşil = arttı, kırmızı = düştü).</p>
     <p>Saatlik mum onayı bilgi olarak gösterilir ama puanı değiştirmez: 10.316 geçmiş sinyalde test edildi, fark anlamlı çıkmadı. Puan bir kazanma olasılığı değildir. Bu uygulama emir göndermez.</p>
   </details>
+  </div>
+  </div>
+
+  </div>
 </div>
 
 <script src="lab.js"></script>
@@ -213,7 +226,7 @@ function showKey(msg) {
   box.innerHTML = `<b>Claude Sinyal size özeldir.</b><div class="muted" style="margin:6px 0 10px">${msg || "Devam etmek için size verilen erişim anahtarını girin. Bir kez girmeniz yeterli."}</div>
     <input type="password" id="keyin" placeholder="Erişim anahtarı" autocomplete="off" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)">
     <button class="btn" id="keyok" style="width:100%;margin-top:10px">Giriş</button>`;
-  $("keyok").onclick = async () => { const k = $("keyin").value.trim(); if (!k) return; setKey(k); box.hidden = true; $("main").hidden = false; try { await load(); pushState().catch(() => {}); } catch (e) {} };
+  $("keyok").onclick = async () => { const k = $("keyin").value.trim(); if (!k) return; setKey(k); box.hidden = true; $("main").hidden = false; try { await loadAna(); pushState().catch(() => {}); } catch (e) {} };
 }
 
 async function load() {
@@ -259,7 +272,7 @@ async function pushState() {
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.getSubscription();
   if (sub && Notification.permission === "granted") {
-    box.innerHTML = "🔔 Bildirimler açık. Her 4 saatlik mum kapanışından sonra (03, 07, 11, 15, 19, 23) tarama özeti gelir.";
+    box.hidden = true;
     saveSub(sub).catch(() => {});
     return;
   }
@@ -423,13 +436,9 @@ const NSRC = { kasif: ["Kâşif", "#3b82f6"], canli: ["Canlı işlem", "#c96442"
 let NOTIFS = null, NFILT = "all";
 const nSeen = () => { try { return +localStorage.getItem("notifSeen") || 0; } catch { return 0; } };
 const nSetSeen = (v) => { try { localStorage.setItem("notifSeen", String(v)); } catch {} };
-async function notifBadge() {
-  NOTIFS = await (await api("?notif=1", { cache: "no-store" })).json();
-  if (!Array.isArray(NOTIFS)) { NOTIFS = null; return; }
-  const mx = NOTIFS.reduce((a, n) => Math.max(a, +n.ts_ms), 0);
-  if (!nSeen()) nSetSeen(mx);
-  const k = NOTIFS.filter((n) => +n.ts_ms > nSeen()).length, b = $("bellbadge");
-  b.hidden = !k; b.textContent = k > 99 ? "99+" : String(k);
+function notifBadge(ms) {
+  const mx = ms.reduce((a, x) => Math.max(a, +x), 0); if (!nSeen()) nSetSeen(mx);
+  const k = ms.filter((x) => +x > nSeen()).length, b = $("bellbadge"); b.hidden = !k; b.textContent = k > 99 ? "99+" : String(k);
 }
 async function loadNotif() {
   const box = $("tab-notif"); if (!NOTIFS) box.innerHTML = `<div class="notice">Yükleniyor…</div>`;
@@ -455,17 +464,79 @@ async function loadNotif() {
   draw();
   nSetSeen(mx); $("bellbadge").hidden = true;
 }
+const TABS = ["ana", "live", "agent", "ars", "notif"]; let TAB = "ana", ATAB = "sig", KTAB = "bugun";
+const failBox = (id) => (er) => { $(id).innerHTML = `<div class="notice">Veri alınamadı: ${esc(er.message)}</div>`; };
+function go(k) {
+  TAB = k; [...$("tabs").children].forEach((x) => x.classList.toggle("on", x.dataset.t === k)); for (const x of TABS) $("tab-" + x).hidden = x !== k;
+  if (k === "ana") loadAna().catch(anaFail);
+  if (k === "live") loadLive().catch(failBox("tab-live"));
+  if (k === "agent") loadAgent().catch(failBox("tab-agent"));
+  if (k === "notif") loadNotif().catch(failBox("tab-notif"));
+  if (k === "ars") goArs(ATAB);
+}
+function goArs(k) {
+  ATAB = k; [...$("arsseg").children].forEach((x) => x.classList.toggle("on", x.dataset.a === k)); for (const x of ["sig", "perf", "lab"]) $("tab-" + x).hidden = x !== k;
+  if (k === "sig") load().catch((e) => { $("last").textContent = "Veri alınamadı: " + e.message; });
+  if (k === "perf") loadPerf().catch(failBox("tab-perf"));
+  if (k === "lab") labOpen().catch(failBox("tab-lab"));
+}
 function bindTabs() {
-  const ids = { sig: "tab-sig", perf: "tab-perf", lab: "tab-lab", live: "tab-live", agent: "tab-agent", notif: "tab-notif" };
-  $("bell").onclick = () => { [...$("tabs").children].forEach((x) => x.classList.remove("on")); for (const id of Object.values(ids)) $(id).hidden = id !== "tab-notif"; loadNotif().catch((er) => { $("tab-notif").innerHTML = `<div class="notice">Veri alınamadı: ${esc(er.message)}</div>`; }); };
-  $("tabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
-    [...$("tabs").children].forEach((x) => x.classList.toggle("on", x === b));
-    for (const [k, id] of Object.entries(ids)) $(id).hidden = k !== b.dataset.t;
-    const fail = (id) => (er) => { $(id).innerHTML = `<div class="notice">Veri alınamadı: ${esc(er.message)}</div>`; };
-    if (b.dataset.t === "perf") loadPerf().catch(fail("tab-perf"));
-    if (b.dataset.t === "lab") labOpen().catch(fail("tab-lab"));
-    if (b.dataset.t === "live") loadLive().catch(fail("tab-live"));
-    if (b.dataset.t === "agent") loadAgent().catch(fail("tab-agent")); };
+  $("bell").onclick = () => go("notif");
+  $("tabs").onclick = (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.t); };
+  $("arsseg").onclick = (e) => { const b = e.target.closest("button"); if (b) goArs(b.dataset.a); };
+}
+
+// ---------------- Ana sayfa ----------------
+let ANA = null, GRF = "30";
+const n2 = (x) => Math.abs(+x).toFixed(2).replace(".", ","), s2 = (x) => x == null || !isFinite(x) ? "–" : (+x >= 0 ? "+" : "−") + n2(x), ccls = (x) => +x >= 0 ? "ok" : "no";
+function anaFail(er) { if (!ANA) $("anabox").innerHTML = `<div class="notice">Veri alınamadı: ${esc(er.message)}</div>`; else { const e = $("anaerr"); if (e) e.textContent = "Yenilenemedi, aşağıdakiler önceki veriler."; } }
+async function loadAna() {
+  const r = await api("?ana=1", { cache: "no-store" }); if (!r.ok) throw new Error("sunucu " + r.status);
+  const v = await r.json(); if (v.error) throw new Error(v.error); ANA = v; notifBadge(ANA.bildirim_ms || []); drawAna();
+}
+function drawAna() {
+  const A = ANA, H = A.hesap || {}, C = (A.canli || {}).cfg || {}, G0 = A.gunbasi, now = Date.now(), hh = (ms) => tr(ms, { hour: "2-digit", minute: "2-digit" });
+  const eski = !H.ts_ms || now - H.ts_ms > 5 * 60e3, gun = G0 && H.bakiye != null ? H.bakiye - G0.bakiye : null, canli = !eski && Array.isArray(H.pozisyon);
+  const P = new Map((canli ? H.pozisyon : []).map((p) => [p.symbol, p]));
+  let op = ((A.canli || {}).open || []).filter((p) => !canli || P.has(p.symbol)).map((p) => { const l = P.get(p.symbol), last = l ? l.last : p.last, d = p.side === "LONG" ? 1 : -1; return { ...p, upl: l ? l.upl : p.upl, last, uz: d * (last - p.stop) / last * 100, karda: d * (p.stop - p.entry) > 0 }; });
+  const bot = new Set(op.map((p) => p.symbol)); for (const p of P.values()) if (!bot.has(p.symbol)) op.push({ ...p, disari: true });
+  op.sort((a, b) => (a.upl >= 0) - (b.upl >= 0) || (a.uz ?? 99) - (b.uz ?? 99));
+  const kz = op.reduce((a, p) => a + (+p.upl || 0), 0), calis = C.mode === "live" && now - C.last_run_ms < 20 * 60e3;
+  const B = A.bekleyen || [], K = A.kasif || {}, KR = K.risk || {}; let ks = null; try { ks = localStorage.getItem("kasifOkundu"); } catch {}
+  const mesaj = ks != null && K.mesaj_ms > +ks, bek = B.map((x) => `<div class="srow"><span><b>${esc(x.tur)}:</b> ${esc(x.baslik)}</span></div>`).join("") + (mesaj ? `<div class="srow"><span>Kâşif'ten okunmamış mesaj var</span></div>` : "");
+  const row = (p) => `<div class="srow"><span><b>${esc(p.symbol.replace("-USDT-SWAP", ""))}</b> <span class="${p.side === "LONG" ? "ok" : "no"}">${esc(p.side)}</span><br><span class="muted">${p.disari ? "botun dışında açılmış" : p.uz <= 0 ? "stop seviyesinde" : `stopa %${p.uz.toFixed(1).replace(".", ",")} uzak${p.karda ? " · stop kârda" : ""}`}</span></span><b class="${ccls(p.upl)}">${s2(p.upl)}</b></div>`;
+  $("anabox").innerHTML = `<div class="hero"><div class="ahd"><span>OKX bakiyen</span><button class="lnk" id="anayenile" style="padding:4px 0">Yenile</button></div>
+      <div class="big">${H.bakiye == null ? "–" : n2(H.bakiye)} <small>USDT</small></div>
+      <div style="font-size:15px;margin-bottom:4px">${gun == null ? `<span class="muted">Bugünkü değişim için veri yok</span>` : `Bugün <b class="${ccls(gun)}">${s2(gun)} USDT</b> <span class="muted">(${gun >= 0 ? "+" : "−"}%${Math.abs(gun / G0.bakiye * 100).toFixed(1).replace(".", ",")}, açık işlemler dahil)</span>`}</div>
+      <div class="${eski ? "warn" : "muted"}" id="anaerr" aria-live="polite" style="font-size:12.5px;margin-bottom:8px">${H.ts_ms ? (eski ? `Anlık bakiye alınamadı; son kayıt ${tr(H.ts_ms)}` : `OKX, saat ${hh(H.ts_ms)}`) : ""}</div>
+      <div class="srow"><span>Canlı bot</span><b class="${calis ? "ok" : "no"}">${calis ? "✓ çalışıyor" : C.mode === "live" ? "! gecikti" : "! kapalı"} <span class="muted" style="font-weight:400">${C.last_run_ms ? hh(C.last_run_ms) : ""}</span></b></div>
+      ${A.bot_sorun ? `<div class="srow"><b class="no">Bot uyarısı var, Bildirimler'e bak</b></div>` : ""}
+    </div>
+    <div class="hero"><div class="ahd"><span>Senden beklenen</span>${bek ? "" : `<span class="ok" style="font-size:13.5px">✓ yok</span>`}</div>${bek ? `<div style="margin-top:6px">${bek}</div><button class="lnk" data-go="agent">Kâşif'e git ›</button>` : ""}</div>
+    <div class="hero"><div class="ahd"><span>Açık işlemler (${op.length})</span><b class="${ccls(kz)}">${op.length ? s2(kz) + " USDT" : ""}</b></div>${op.length ? `<div class="muted" style="margin:2px 0 6px">Zararda ve stopa yakın olan üstte</div>${op.map(row).join("")}` : `<div class="muted" style="margin-top:4px">Şu an açık işlem yok.</div>`}<button class="lnk" data-go="live">Ayrıntılar ›</button></div>
+    <div class="hero"><div class="ahd"><span>Bakiye</span><span class="mini" id="grfseg"><button data-g="30" class="${GRF === "30" ? "on" : ""}">30 gün</button><button data-g="0" class="${GRF === "0" ? "on" : ""}">Tümü</button></span></div><div id="grf"></div></div>
+    <div class="hero"><div class="ahd"><span>Kâşif (kâğıt)</span><b class="${ccls((KR.anlik || 0) + (KR.kasa || 0) - (KR.kasa_baslangic || 0))}">${KR.kasa == null ? "–" : n2(+KR.kasa + (+KR.anlik || 0)) + " USDT"}</b></div><div class="muted" style="margin:2px 0 6px">${KR.kasa_baslangic || 120} USDT ile başladı · ${K.acik || 0} açık, ${K.kapanan || 0} kapanan · son taramaya göre</div>${K.soz ? `<div style="font-size:14px;line-height:1.45">“${esc(K.soz)}”</div>` : ""}<button class="lnk" data-go="agent">Kâşif'e git ›</button></div>`;
+  $("anayenile").onclick = (e) => { e.target.textContent = "Yenileniyor…"; loadAna().catch((er) => { anaFail(er); e.target.textContent = "Yenile"; }); };
+  $("anabox").querySelectorAll("[data-go]").forEach((b) => { b.onclick = () => { go(b.dataset.go); scrollTo(0, 0); }; });
+  $("grfseg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; GRF = b.dataset.g; [...$("grfseg").children].forEach((x) => x.classList.toggle("on", x === b)); drawGrf(); };
+  drawGrf();
+}
+function drawGrf() {
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" }), t0 = (g) => Date.parse(g + "T00:00:00Z");
+  let D = (ANA.grafik || []).filter((x) => x[1] > 0); if (GRF === "30") D = D.filter((x) => t0(today) - t0(x[0]) <= 30 * 864e5);
+  const box = $("grf"); if (D.length < 2) { box.innerHTML = `<div class="muted">Grafik için henüz yeterli kayıt yok.</div>`; return; }
+  const W = 340, Hh = 170, L = 30, Rr = 40, T = 12, Bb = 22, v = D.map((x) => x[1]), mn = Math.min(...v), mx = Math.max(...v), st = [5, 10, 20, 50, 100, 200, 500].find((s) => (mx - mn) / s <= 4) || 1000;
+  const lo = Math.floor(mn / st) * st, hi = Math.max(lo + st, Math.ceil(mx / st) * st), a = t0(D[0][0]), z = t0(D[D.length - 1][0]) || a + 1;
+  const X = (g) => L + (t0(g) - a) / (z - a) * (W - L - Rr), Y = (q) => T + (hi - q) / (hi - lo) * (Hh - T - Bb), dg = (g) => new Date(t0(g)).toLocaleDateString("tr-TR", { day: "numeric", month: "short", timeZone: "UTC" });
+  let s = ""; for (let q = lo; q <= hi; q += st) s += `<line x1="${L}" x2="${W - Rr}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--line)"/><text x="${L - 5}" y="${Y(q) + 3.5}" text-anchor="end" font-size="10.5" fill="var(--muted)">${q}</text>`;
+  const son = D[D.length - 1], ort = D[Math.floor(D.length / 2)];
+  s += `<text x="${L}" y="${Hh - 6}" font-size="10.5" fill="var(--muted)">${dg(D[0][0])}</text><text x="${X(ort[0])}" y="${Hh - 6}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${dg(ort[0])}</text><text x="${W - Rr}" y="${Hh - 6}" text-anchor="end" font-size="10.5" fill="var(--muted)">${dg(son[0])}</text>`;
+  s += `<polyline points="${D.map((x) => X(x[0]).toFixed(1) + "," + Y(x[1]).toFixed(1)).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><line class="cur" y1="${T}" y2="${Hh - Bb}" stroke="var(--muted)" visibility="hidden"/><circle class="dot" cx="${X(son[0])}" cy="${Y(son[1])}" r="4" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/><text x="${W - Rr + 6}" y="${Y(son[1]) + 4}" font-size="11.5" font-weight="700" fill="var(--ink)">${Math.round(son[1])}</text>`;
+  box.innerHTML = `<div class="chartwrap"><svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Günlük bakiye, ${dg(D[0][0])} ${n2(D[0][1])} USDT, ${dg(son[0])} ${n2(son[1])} USDT">${s}</svg><div class="tip" hidden></div></div><div class="muted" style="font-size:12px">Her günün son kaydı, USDT. Para yatırıp çektiysen o da çizgiyi oynatır.</div><details style="margin-top:8px"><summary>Günlük liste</summary>${D.slice().reverse().map((x) => `<div class="srow" style="padding:5px 0"><span>${dg(x[0])}</span><b>${n2(x[1])}</b></div>`).join("")}</details>`;
+  const el = box.querySelector("svg"), tip = box.querySelector(".tip"), cur = el.querySelector(".cur"), dot = el.querySelector(".dot");
+  const show = (ev) => { const r = el.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W; const q = D.reduce((m, c) => Math.abs(X(c[0]) - x) < Math.abs(X(m[0]) - x) ? c : m); cur.setAttribute("x1", X(q[0])); cur.setAttribute("x2", X(q[0])); cur.setAttribute("visibility", "visible"); dot.setAttribute("cx", X(q[0])); dot.setAttribute("cy", Y(q[1])); tip.textContent = `${dg(q[0])}: ${n2(q[1])} USDT`; tip.hidden = false; tip.style.left = Math.min(Math.max(X(q[0]) / W * r.width, 60), r.width - 60) + "px"; };
+  const hide = () => { tip.hidden = true; cur.setAttribute("visibility", "hidden"); dot.setAttribute("cx", X(son[0])); dot.setAttribute("cy", Y(son[1])); };
+  el.onpointerdown = show; el.onpointermove = show; el.onpointerleave = hide; el.onpointercancel = hide;
 }
 
 // ---------------- Test Lab ----------------
@@ -585,13 +656,14 @@ async function loadLive() {
   const u2 = (x) => x == null || !isFinite(x) ? "–" : (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2), cls = (x) => x >= 0 ? "ok" : "no";
   const dt = (ms) => ms ? tr(ms, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "–";
   const sec = (title, right, body, open) => `<details class="sec"${open ? " open" : ""}><summary><span>${title}</span><span class="r">${right}</span></summary><div class="secb">${body}</div></details>`;
+  if (ANA && ANA.hesap && ANA.hesap.ts_ms > (L.equity_ms || 0)) { L.equity = ANA.hesap.bakiye; L.equity_ms = ANA.hesap.ts_ms; }
   const Pd = L.periods || {}, C = L.cfg || {}, op = L.open || [], cl = L.closed || [];
   const upl = op.reduce((a, p) => a + (+p.upl || 0), 0), lev = +C.leverage || 3;
   const toStop = (p) => (p.side === "LONG" ? p.entry - p.stop : p.stop - p.entry) / p.entry * (+p.margin || 0) * lev;
   const risk = op.reduce((a, p) => a + Math.max(0, toStop(p)), 0), nS = op.filter((p) => p.side !== "LONG").length, nL = op.length - nS;
   const cell = (lab, x) => `<div class="kc"><div class="muted">${lab}</div><b class="${cls(+(x && x.pnl))}">${x ? u2(+x.pnl) : "–"}</b><div class="muted">${x ? x.n + " işlem" + (x.n ? " · " + x.win + " kâr" : "") : ""}</div></div>`;
   const head = `<div class="perf"><div class="top"><span class="coin" style="font-size:15px">Gerçek hesap (OKX)</span><div class="score"><b style="font-size:19px">${L.equity == null ? "–" : (+L.equity).toFixed(2)}</b><div class="muted">USDT bakiye</div></div></div>
-    <div class="muted" style="font-size:12px;margin:2px 0 8px">Bakiye, son işlemin açıldığı andaki kayıttır (${dt(L.equity_ms)}); anlık bakiye OKX'te · bot ${C.mode === "live" ? "<b class='ok'>açık</b>" : esc(String(C.mode || "?"))} · son kontrol ${dt(C.last_run_ms)}</div>
+    <div class="muted" style="font-size:12px;margin:2px 0 8px">Bakiye saati ${dt(L.equity_ms)} · bot ${C.mode === "live" ? "<b class='ok'>açık</b>" : esc(String(C.mode || "?"))} · son kontrol ${dt(C.last_run_ms)}</div>
     <div class="kgrid">${cell("Bugün", Pd.today)}${cell("Son 7 gün", Pd.d7)}${cell("Son 30 gün", Pd.d30)}${cell("Toplam", Pd.all)}</div>
     <div class="pk" style="margin-top:8px"><span>Açık: <b>${op.length}</b> pozisyon (${nS} short, ${nL} long)</span><span>Anlık durum: <b class="${cls(upl)}">${u2(upl)} USDT</b></span><span>Hepsi stop olursa: <b>yaklaşık −${risk.toFixed(2)} USDT</b></span></div>
     <div class="muted" style="font-size:11.5px;margin-top:6px">Kapanan işlemlerde OKX'in bildirdiği gerçekleşen kâr/zarar (komisyon ve fonlama dahil), USDT.</div></div>`;
@@ -619,22 +691,26 @@ async function loadLive() {
     + sec("Kapanan işlemler", `son ${cl.length}`, `<div class="pk" style="margin-bottom:6px">${sd(Pd.short, "Short")}${sd(Pd.long, "Long")}</div>${clRows || `<div class="muted">Henüz yok.</div>`}`)
     + sec("Botun kuralları", `risk ${C.risk_usdt}/${C.long_risk_usdt} USDT · ${C.leverage}x`, cfg)
     + paper;
-  api("?agent=1", { cache: "no-store" }).then((r) => r.json()).then((A) => { const K = A && A.bot_kiyas, el = $("botkarne"); if (!K || !el) return;
+  { const K = L.bot_kiyas, el = $("botkarne"); if (!K || !el) return;
     const r = (x) => x == null ? "–" : u2(+x) + "R", row = (l, v, c) => `<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0;font-size:13.5px"><span>${l}</span><b class="${c || ""}">${v}</b></div>`;
-    el.innerHTML = sec("Bot karnesi", `${K.kapanan_short} / ${K.hedef_sayi} short`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Botun seçtiği shortlar, aynı anda rastgele coinlere açılsaydı ne olurdu? 8 Aralık'tan beri ${K.kiyas_islem} işlem, ${K.gun} gün. Aynı çıkış hesabı, fonlama yok.</div>${row("Botun seçtiği", r(K.bot_r), cls(+K.bot_r))}${row("Rastgele short", r(K.rastgele_r), cls(+K.rastgele_r))}${row("Fark (işlem başına)", r(K.fark), cls(+K.fark))}<div class="muted" style="font-size:12.5px;border-top:1px solid var(--line);padding-top:7px">${K.karar === "SAYIM SÜRÜYOR" ? `Henüz hüküm yok. Karar ${K.hedef_sayi} kapanan shortta verilecek; o zamana kadar büyütme yok.` : `<b>${esc(K.karar)}</b>. Karar senin; bot kendiliğinden değişmez.`}</div>`); }).catch(() => {});
+    el.innerHTML = sec("Bot karnesi", `${K.kapanan_short} / ${K.hedef_sayi} short`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Botun seçtiği shortlar, aynı anda rastgele coinlere açılsaydı ne olurdu? 8 Aralık'tan beri ${K.kiyas_islem} işlem, ${K.gun} gün. Aynı çıkış hesabı, fonlama yok.</div>${row("Botun seçtiği", r(K.bot_r), cls(+K.bot_r))}${row("Rastgele short", r(K.rastgele_r), cls(+K.rastgele_r))}${row("Fark (işlem başına)", r(K.fark), cls(+K.fark))}<div class="muted" style="font-size:12.5px;border-top:1px solid var(--line);padding-top:7px">${K.karar === "SAYIM SÜRÜYOR" ? `Henüz hüküm yok. Karar ${K.hedef_sayi} kapanan shortta verilecek; o zamana kadar büyütme yok.` : `<b>${esc(K.karar)}</b>. Karar senin; bot kendiliğinden değişmez.`}</div>`); }
 }
 
 let KIO = null;
 async function loadAgent() {
   const box = $("tab-agent"); box.innerHTML = `<div class="notice">Yükleniyor…</div>`;
-  const A = await (await api("?agent=1", { cache: "no-store" })).json();
-  const S = A.summary || {}, st = A.state || {};
+  const A = await (await api("?agent=ozet", { cache: "no-store" })).json(); if (A.error) throw new Error(A.error); A.yuklu = {};
+  const S = A.summary || {};
   // Son taramadan sonra stopa/hedefe değen işlem kapanmış sayılır (kayda sonraki 4 saatlik taramada aynı sonuçla geçer).
   for (const p of A.trades || []) if (p.status === "OPEN" && p.tetik) {
     const rk = +p.risk_usdt || 3; p.status = "CLOSED"; p.pnl_r = (+p.unreal_r || 0) + (+p.fon_r || 0); p.exit_reason = p.tetik; p.exit_price = p.tetik_fiyat; p.closed_ms = p.tetik_ms;
     S.open = Math.max(0, (S.open || 0) - 1); S.closed = (S.closed || 0) + 1;
     if (A.risk) { if (A.risk.kasa != null) A.risk.kasa = +A.risk.kasa + p.pnl_r * rk; if (A.risk.acik_risk != null) A.risk.acik_risk = Math.max(0, A.risk.acik_risk - Math.max(0, rk * (p.side === "LONG" ? p.entry - p.stop : p.stop - p.entry) / Math.abs(p.entry - p.init_stop))); }
   }
+  drawAgent(A);
+}
+function drawAgent(A, yalniz) {
+  const box = yalniz ? document.createElement("div") : $("tab-agent"), S = A.summary || {}, st = A.state || {};
   const r2 = (x) => x == null || !isFinite(x) ? "–" : (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2) + "R";
   const p2 = (x) => x == null || !isFinite(x) ? "–" : (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(1) + "%";
   const cls = (x) => x >= 0 ? "ok" : "no";
@@ -702,6 +778,8 @@ async function loadAgent() {
   const exps = (xk.length ? xb(`Kapanan ${E.closed || xk.length}${xk.length < (E.closed || 0) ? ` · son ${xk.length} tanesi` : ""}`) + xk.map(expr).join("") : "") + (xa.length ? xb(`Açık ${E.open || xa.length}${xa.length < (E.open || 0) ? ` · ${xa.length} tanesi` : ""}`) + xa.map(expr).join("") : "");
   const nAct = (A.hyps || []).filter((h) => h.status === "ACTIVE").length, nQ = (A.hyps || []).filter((h) => h.status === "QUEUED").length, nP = (A.hyps || []).filter((h) => h.status === "PROMOTED").length;
   const sec = (title, right, body, open) => `<details class="sec"${open ? " open" : ""}><summary><span>${title}</span><span class="r">${right}</span></summary><div class="secb">${body}</div></details>`;
+  // Büyük bölümler: gövde, bölüm açılınca indirilir.
+  const lz = (k, title, right, body) => `<details class="sec" data-lz="${k}"><summary><span>${title}</span><span class="r">${right}</span></summary><div class="secb">${A.yuklu[k] ? body : `<div class="muted">Yükleniyor…</div>`}</div></details>`;
   const nowI = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Istanbul" })), hh = nowI.getHours() + nowI.getMinutes() / 60, night = hh < 7 || hh >= 19;
   const lastNote = today ? Date.parse(today.created_at || 0) : 0, busy = hh >= 11.23 && hh < 12;
   const nextRun = hh < 3.23 ? "03:14 mum turu" : hh < 7.23 ? "07:14 mum turu" : hh < 11.23 ? "11:14 günlük analiz" : hh < 15.23 ? "15:14 mum turu" : hh < 19.23 ? "19:14 mum turu" : hh < 23.23 ? "23:14 mum turu" : "03:14 mum turu";
@@ -735,32 +813,39 @@ async function loadAgent() {
     <text x="190" y="163" text-anchor="middle" font-size="11.5" font-weight="600" fill="${busy ? "#fff" : night ? "#e6e1f5" : "#5a5345"}">${busy ? "Kâşif ve Denetçi şu an çalışıyor" : "Sıradaki: " + nextRun}</text>
     ${unread ? `<g id="kbadge"><circle cx="178" cy="68" r="9" fill="#d93636"/><text x="178" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${unread}</text></g>` : ""}
   </svg>${unread ? `<div id="kbadge2" class="muted" style="font-size:12px;text-align:center;margin-top:2px">Kâşif sana ${unread} yeni mesaj yazdı — "Kâşif'e yaz" bölümünde</div>` : ""}</div>`;
-  box.innerHTML = `${office}<div class="muted" style="font-size:12px;margin:2px 2px 6px">Kâğıt üzerinde, gerçek emir yok · her 4 saatlik taramanın hemen ardından çalışır · son veri ${dt(A.last_cycle_ms ? A.last_cycle_ms + 14400000 : 0)}</div>${tnote}
+  box.innerHTML = `<div class="seg alt" id="kseg"><button data-k="bugun">Bugün</button><button data-k="islem">İşlemler</button><button data-k="ars">Çalışmalar</button></div><div data-kg="bugun">${office}<div class="muted" style="font-size:12px;margin:2px 2px 6px">Kâğıt üzerinde, gerçek emir yok · her 4 saatlik taramanın hemen ardından çalışır · son veri ${dt(A.last_cycle_ms ? A.last_cycle_ms + 14400000 : 0)}</div>${tnote}
     ${sec("Kâşif'e yaz", `${(A.inbox || []).filter((m) => !m.reply && m.kimden !== "kasif").length ? (A.inbox || []).filter((m) => !m.reply && m.kimden !== "kasif").length + " cevap bekliyor" : "soru, fikir, görev"}`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Kâşif mesajını bir sonraki çalışmasında (her gün 11:14) okur ve cevaplar. Gerçek parayla ilgili kurallar değişmez; onlar sadece senin onayınla değişir.</div>
       <textarea id="kmsg" maxlength="1000" rows="3" placeholder="Örn: Bugün BTC'deki toparlanma için long fırsatı var mı?" style="width:100%;font:inherit;font-size:14px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);box-sizing:border-box"></textarea>
       <div id="kmsgerr" aria-live="polite" style="font-size:12.5px;color:var(--short);min-height:16px"></div>
       <button class="btn" id="kmsgbtn" style="width:100%;font-size:15px;padding:10px">Gönder</button>
       ${(A.inbox || []).map((m) => m.kimden === "kasif" ? `<div style="margin-top:10px"><div class="brow l">${AV["Kâşif"]}<div class="bub l"><div class="who">Kâşif · ${dt(Date.parse(m.created_at))}</div><div>${esc(m.text)}</div></div></div>${m.reply ? `<div class="brow r"><div class="bub r"><div class="who">Sen</div><div>${esc(m.reply)}</div></div></div>` : ""}</div>` : `<div style="margin-top:10px"><div class="brow r"><div class="bub r"><div class="who">Sen · ${dt(Date.parse(m.created_at))}</div><div>${esc(m.text)}</div></div></div>${m.reply ? `<div class="brow l">${AV["Kâşif"]}<div class="bub l"><div class="who">Kâşif</div><div>${esc(m.reply)}</div></div></div>` : `<div class="muted" style="font-size:12px;text-align:right">Kâşif'in sonraki çalışmasında cevaplanacak</div>`}</div>`).join("")}`, (A.inbox || []).some((m) => m.reply && Date.now() - Date.parse(m.replied_at || 0) < 864e5))}
     ${(() => { const L = A.gunluk || [], son = L.filter((x) => x.kim !== "Sistem")[0], row = (x) => `<div class="pos"><span><b>${esc(x.olay)}</b> <span class="muted">${x.kim === "Kâşif" ? "" : esc(x.kim) + " · "}${dt(Date.parse(x.ts))}</span>${x.detay ? `<br><span class="muted">${esc(x.detay)}</span>` : ""}</span></div>`;
-      return sec("Kâşif ne yaptı?", son ? dt(Date.parse(son.ts)) : "henüz kayıt yok", `<div class="muted" style="font-size:12.5px;margin-bottom:4px">Bu listeyi Kâşif değil, sistem otomatik tutar. Kâşif'in canlı bota erişimi veritabanında kilitli.</div>${L.slice(0, 10).map(row).join("")}${L.length > 10 ? `<details><summary class="muted">Daha eskiler (${L.length - 10})</summary>${L.slice(10).map(row).join("")}</details>` : ""}`); })()}
+      return lz("gunluk", "Kâşif ne yaptı?", son ? dt(Date.parse(son.ts)) : "henüz kayıt yok", `<div class="muted" style="font-size:12.5px;margin-bottom:4px">Bu listeyi Kâşif değil, sistem otomatik tutar. Kâşif'in canlı bota erişimi veritabanında kilitli.</div>${L.slice(0, 10).map(row).join("")}${L.length > 10 ? `<details><summary class="muted">Daha eskiler (${L.length - 10})</summary>${L.slice(10).map(row).join("")}</details>` : ""}`); })()}
     ${(() => { const T = A.turlar || [], one = (t) => `<div style="font-size:13px;line-height:1.45;margin:8px 0;border-top:1px solid var(--line);padding-top:6px"><b>${dt(t.cycle_ms + 14400000)} mumu</b> · <span class="${t.islem ? "ok" : "muted"}">${t.islem ? t.islem + " işlem açtı" : "girmedi"}</span><br>${esc(t.karar || "")}${t.piyasa ? `<br><span class="muted">Piyasa: ${esc(t.piyasa)}</span>` : ""}${t.haber ? `<br><span class="muted" style="word-break:break-word">Haber: ${esc(t.haber)}</span>` : ""}${Array.isArray(t.atlanan) ? t.atlanan.map((x) => `<br><span class="muted">Atladı: ${esc(x.coin || "")} ${esc(x.yon || "")} – ${esc(x.neden || "")}</span>`).join("") : ""}</div>`;
-      return sec("4 saatlik mum turları", T.length ? `son: ${T[0].islem ? T[0].islem + " işlem" : "girmedi"}` : "ilk tur bekleniyor", `<div class="muted" style="font-size:12.5px">Kâşif her 4 saatlik tarama bitince mumları ve elindeki haberleri birlikte okuyup girip girmeyeceğine karar verir. Sadece kâğıt.</div>${T.slice(0, 6).map(one).join("")}${T.length > 6 ? `<details><summary class="muted">Önceki turlar (${T.length - 6})</summary>${T.slice(6).map(one).join("")}</details>` : ""}`); })()}
-    ${sec("Kâşif'in işlemleri", `<b class="${cls(kfark)}">${ku(kfark)}</b> · ${S.open || 0} açık, ${S.closed || 0} kapanan`, kozet + (trades || `<div class="muted" style="font-size:13px">Henüz işlem yok.</div>`))}
-    ${sec("Deney laboratuvarı", `${nAct} deneniyor · ${nQ} sırada${nP ? " · " + nP + " başarılı" : ""}`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Her strateji 4 saatte bir kendi kâğıt işlemlerini açar. Yeterli işlemden sonra kötüler elenir, iyiler kural defterine girer. Deney sonuçlarında fonlama yok. Deney toplamı: ${E.closed ? `<b class="${cls(+E.sum_r)}">${r2(+E.sum_r)}</b> (${E.closed} kapanan)` : "henüz kapanan işlem yok"}</div>${hyps || `<div class="muted" style="font-size:13px">Henüz deney yok.</div>`}${exps ? `<details><summary>Deney işlemleri (${(E.closed || 0)} kapanan, ${(E.open || 0)} açık)</summary>${exps}</details>` : ""}`)}
-    ${(() => { const L = A.lig, O = A.lig_on || {}; if (!L) return ""; const say = +L.sonucu_olan > 0, X = say ? L : O, row = (x) => `<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0;font-size:13.5px"><span style="min-width:0;overflow-wrap:anywhere"><b>${esc(x.ad)}</b> <span class="${x.yon === "LONG" ? "ok" : "no"}">${esc(x.yon)}</span><br><span class="muted" style="font-size:12px">${x.n} sonuç, ${x.gun} gün</span></span><span style="text-align:right;white-space:nowrap"><b class="${cls(x.ort_r)}">${r2(x.ort_r)}</b><br><span class="muted" style="font-size:12px">rastgeleye fark ${r2(x.rastgeleye_fark)}</span></span></div>`;
-      return sec("İkinci şans ligi", (L.adaylar || []).length ? `<b class="ok">${L.adaylar.length} aday</b>` : `${L.plan} plan izleniyor`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Geçmiş testte elenen planlar canlı veride yeniden izlenir. Para ve kâğıt kasası kullanılmaz. Aday olmak için en az 100 sonuç, 30 gün ve rastgele işlemden açıkça iyi olmak gerekir; ardından 30 günlük ikinci sınav var. ${say ? "29 Aralık'tan beri:" : "Sayım 29 Aralık'ta başlıyor. Aşağıdakiler 8 Aralık'tan beri ön bilgidir, karar için sayılmaz:"}</div>${(X.ilk || []).map(row).join("") || '<div class="muted">Henüz yeterli sonuç yok.</div>'}`); })()}
-    ${(() => { const K = (A.kilit || []).filter((k) => k.kalan_gun >= 0), yz = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + "%" + Math.abs(x).toFixed(0), DR = { IKI_KAYNAK: "", TEK_KAYNAK: "tek kaynak", CELISKILI: "kaynaklar çelişiyor" };
-      return sec("Kilit açılımları", K.length ? `sıradaki: ${esc(K[0].coin)}, ${K[0].kalan_gun ? K[0].kalan_gun + " gün" : "bugün"}` : "takvim boş", `<div class="muted" style="font-size:12.5px;margin-bottom:4px">Kâşif açılımdan önce satışın fiyata yansıyıp yansımadığına bakar. "BTC'ye göre", coinin son 7 günde Bitcoin'den ne kadar iyi ya da kötü gittiğidir. Tek başına işlem sinyali değildir.</div>${K.map((k) => `<div style="border-top:1px solid var(--line);padding:8px 0;font-size:13.5px;line-height:1.45"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(k.coin)}</b> <span class="muted">${esc(k.tarih.slice(8, 10) + "." + k.tarih.slice(5, 7))} · ${k.kalan_gun ? k.kalan_gun + " gün" : "bugün"}</span></span>${k.fark_7g != null ? `<span class="${k.fark_7g < 0 ? "no" : "ok"}">BTC'ye göre ${yz(k.fark_7g)}</span>` : ""}</div><span class="muted">${k.dolasima_oran_yuzde != null ? `dolaşımın %${String(k.dolasima_oran_yuzde).replace(".", ",")}'i` : "oran bilinmiyor"}${k.milyon_usd != null ? ` · ${String(k.milyon_usd).replace(".", ",")}M $` : ""}${k.alici ? " · " + esc(k.alici) : ""}${DR[k.guven] ? " · " + DR[k.guven] : ""}</span></div>`).join("")}`); })()}
+      return lz("turlar", "4 saatlik mum turları", T.length ? `son: ${T[0].islem ? T[0].islem + " işlem" : "girmedi"}` : "ilk tur bekleniyor", `<div class="muted" style="font-size:12.5px">Kâşif her 4 saatlik tarama bitince mumları ve elindeki haberleri birlikte okuyup girip girmeyeceğine karar verir. Sadece kâğıt.</div>${T.slice(0, 6).map(one).join("")}${T.length > 6 ? `<details><summary class="muted">Önceki turlar (${T.length - 6})</summary>${T.slice(6).map(one).join("")}</details>` : ""}`); })()}
     ${(() => { const D = A.denetim || {}, L = D.kayit || [], ac = L.filter((x) => x.durum === "ACIK"), SV = { HATA: "Hata", UYARI: "Uyarı", BILGI: "Öneri" }, one = (x) => `<div style="font-size:13.5px;line-height:1.45;border-top:1px solid var(--line);padding:9px 0;overflow-wrap:anywhere"><span class="${x.durum === "ACIK" && x.seviye === "HATA" ? "no" : "muted"}" style="font-size:12px;font-weight:700">${SV[x.seviye] || ""}</span> <span class="muted" style="font-size:12px">· ${dt(Date.parse(x.ts))} · ${x.durum === "ACIK" ? (x.bekleyen ? "izleniyor, senden bir şey beklemiyor" : x.cozum ? "onay bekliyor" : "açık") : "çözüldü"}</span><br><b>${esc(x.baslik)}</b>${x.durum === "ACIK" && x.bekleyen ? `<br><span class="ok">İzleniyor:</span> <span class="muted">${esc(x.bekleyen)}</span>` : x.cozum ? `<br><span class="ok">${x.durum === "ACIK" ? "Claude düzeltti" : "Çözüm"}:</span> <span class="muted">${esc(x.cozum)}</span>` : ""}${x.detay ? `<details style="margin-top:2px"><summary class="muted" style="font-size:12px">Teknik ayrıntı</summary><div class="muted" style="font-size:12px">${esc(x.detay)}</div></details>` : ""}</div>`;
       const bek = ac.filter((x) => !x.cozum && !x.bekleyen), say = ["HATA", "UYARI", "BILGI"].map((s) => { const n = bek.filter((x) => x.seviye === s).length; return n ? n + " " + SV[s].toLowerCase() : ""; }).filter(Boolean).join(", ");
-      return sec("Denetçi'nin kontrolü", D.son || D.ajan ? (ac.length ? (bek.length ? `<b class="${bek.some((x) => x.seviye === "HATA") ? "no" : ""}">${say}</b>` : (ac.every((x) => x.bekleyen) ? `<span class="ok">sorun yok</span> · ${ac.length} konu izleniyor` : `${ac.length} düzeltme onay bekliyor`)) : `<span class="ok">açık sorun yok</span>`) : "ilk kontrol bekleniyor", `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Denetçi yalnız Kâşif'i değil, Claude'un yaptığı hesapları, yazdığı rakamları ve bu uygulamayı da denetler. Sorun bulursa bildirim gönderir; kendisi bir şey değiştirmez.${D.son ? `<br>Otomatik rakam kontrolü: ${dt(Date.parse(D.son.ts))}, ${D.son.kontrol} kontrol, ${D.son.sorun} sorun.` : ""}${D.ajan ? `<br>Denetçi'nin incelemesi: ${dt(Date.parse(D.ajan.ts))}, ${D.ajan.kontrol} kontrol, ${D.ajan.sorun} bulgu.` : ""}</div>${D.ajan && D.ajan.ozet ? `<div style="font-size:13px;line-height:1.5;margin-bottom:6px">${esc(D.ajan.ozet)}</div>` : ""}${ac.map(one).join("")}${L.length > ac.length ? `<details><summary class="muted">Çözülenler (${L.length - ac.length})</summary>${L.filter((x) => x.durum !== "ACIK").map(one).join("")}</details>` : ""}`); })()}
-    ${(A.requests || []).length ? sec("Kâşif'in istekleri", `${(A.requests || []).filter((r) => r.status === "BEKLIYOR").length} bekliyor`, (A.requests || []).map((r) => `<div class="pos" style="display:block"><b>${esc(r.title)}</b> <span class="muted">${esc(r.kind)} · ${r.status === "BEKLIYOR" ? "bekliyor" : esc(r.status.toLowerCase())}</span><div style="font-size:12.5px;line-height:1.4;margin-top:3px">${esc(r.detail)}</div>${r.denetci ? `<div class="muted" style="font-size:12px;margin-top:3px">Denetçi: ${esc(r.denetci)}</div>` : ""}${r.answer ? `<div style="font-size:12px;margin-top:3px"><b>Yanıt:</b> ${esc(r.answer)}</div>` : ""}</div>`).join("")) : ""}
+      return lz("denetim", "Denetçi'nin kontrolü", D.son || D.ajan ? (ac.length ? (bek.length ? `<b class="${bek.some((x) => x.seviye === "HATA") ? "no" : ""}">${say}</b>` : (ac.every((x) => x.bekleyen) ? `<span class="ok">sorun yok</span> · ${ac.length} konu izleniyor` : `${ac.length} düzeltme onay bekliyor`)) : `<span class="ok">açık sorun yok</span>`) : "ilk kontrol bekleniyor", `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Denetçi yalnız Kâşif'i değil, Claude'un yaptığı hesapları, yazdığı rakamları ve bu uygulamayı da denetler. Sorun bulursa bildirim gönderir; kendisi bir şey değiştirmez.${D.son ? `<br>Otomatik rakam kontrolü: ${dt(Date.parse(D.son.ts))}, ${D.son.kontrol} kontrol, ${D.son.sorun} sorun.` : ""}${D.ajan ? `<br>Denetçi'nin incelemesi: ${dt(Date.parse(D.ajan.ts))}, ${D.ajan.kontrol} kontrol, ${D.ajan.sorun} bulgu.` : ""}</div>${D.ajan && D.ajan.ozet ? `<div style="font-size:13px;line-height:1.5;margin-bottom:6px">${esc(D.ajan.ozet)}</div>` : ""}${ac.map(one).join("")}${L.length > ac.length ? `<details><summary class="muted">Çözülenler (${L.length - ac.length})</summary>${L.filter((x) => x.durum !== "ACIK").map(one).join("")}</details>` : ""}`); })()}
+    </div><div data-kg="islem">
+    ${sec("Kâşif'in işlemleri", `<b class="${cls(kfark)}">${ku(kfark)}</b> · ${S.open || 0} açık, ${S.closed || 0} kapanan`, kozet + (trades || `<div class="muted" style="font-size:13px">Henüz işlem yok.</div>`), true)}
+    </div><div data-kg="ars">
+    ${lz("deney", "Deney laboratuvarı", `${nAct} deneniyor · ${nQ} sırada${nP ? " · " + nP + " başarılı" : ""}`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Her strateji 4 saatte bir kendi kâğıt işlemlerini açar. Yeterli işlemden sonra kötüler elenir, iyiler kural defterine girer. Deney sonuçlarında fonlama yok. Deney toplamı: ${E.closed ? `<b class="${cls(+E.sum_r)}">${r2(+E.sum_r)}</b> (${E.closed} kapanan)` : "henüz kapanan işlem yok"}</div>${hyps || `<div class="muted" style="font-size:13px">Henüz deney yok.</div>`}${exps ? `<details><summary>Deney işlemleri (${(E.closed || 0)} kapanan, ${(E.open || 0)} açık)</summary>${exps}</details>` : ""}`)}
+    ${(() => { const L = A.lig, O = A.lig_on || {}; if (!L) return ""; const say = +L.sonucu_olan > 0, X = say ? L : O, row = (x) => `<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0;font-size:13.5px"><span style="min-width:0;overflow-wrap:anywhere"><b>${esc(x.ad)}</b> <span class="${x.yon === "LONG" ? "ok" : "no"}">${esc(x.yon)}</span><br><span class="muted" style="font-size:12px">${x.n} sonuç, ${x.gun} gün</span></span><span style="text-align:right;white-space:nowrap"><b class="${cls(x.ort_r)}">${r2(x.ort_r)}</b><br><span class="muted" style="font-size:12px">rastgeleye fark ${r2(x.rastgeleye_fark)}</span></span></div>`;
+      return lz("lig", "İkinci şans ligi", (L.adaylar || []).length ? `<b class="ok">${L.adaylar.length} aday</b>` : `${L.plan} plan izleniyor`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Geçmiş testte elenen planlar canlı veride yeniden izlenir. Para ve kâğıt kasası kullanılmaz. Aday olmak için en az 100 sonuç, 30 gün ve rastgele işlemden açıkça iyi olmak gerekir; ardından 30 günlük ikinci sınav var. ${say ? "29 Aralık'tan beri:" : "Sayım 29 Aralık'ta başlıyor. Aşağıdakiler 8 Aralık'tan beri ön bilgidir, karar için sayılmaz:"}</div>${(X.ilk || []).map(row).join("") || '<div class="muted">Henüz yeterli sonuç yok.</div>'}`); })()}
+    ${(() => { const K = (A.kilit || []).filter((k) => k.kalan_gun >= 0), yz = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + "%" + Math.abs(x).toFixed(0), DR = { IKI_KAYNAK: "", TEK_KAYNAK: "tek kaynak", CELISKILI: "kaynaklar çelişiyor" };
+      return lz("kilit", "Kilit açılımları", K.length ? `sıradaki: ${esc(K[0].coin)}, ${K[0].kalan_gun ? K[0].kalan_gun + " gün" : "bugün"}` : "takvim boş", `<div class="muted" style="font-size:12.5px;margin-bottom:4px">Kâşif açılımdan önce satışın fiyata yansıyıp yansımadığına bakar. "BTC'ye göre", coinin son 7 günde Bitcoin'den ne kadar iyi ya da kötü gittiğidir. Tek başına işlem sinyali değildir.</div>${K.map((k) => `<div style="border-top:1px solid var(--line);padding:8px 0;font-size:13.5px;line-height:1.45"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(k.coin)}</b> <span class="muted">${esc(k.tarih.slice(8, 10) + "." + k.tarih.slice(5, 7))} · ${k.kalan_gun ? k.kalan_gun + " gün" : "bugün"}</span></span>${k.fark_7g != null ? `<span class="${k.fark_7g < 0 ? "no" : "ok"}">BTC'ye göre ${yz(k.fark_7g)}</span>` : ""}</div><span class="muted">${k.dolasima_oran_yuzde != null ? `dolaşımın %${String(k.dolasima_oran_yuzde).replace(".", ",")}'i` : "oran bilinmiyor"}${k.milyon_usd != null ? ` · ${String(k.milyon_usd).replace(".", ",")}M $` : ""}${k.alici ? " · " + esc(k.alici) : ""}${DR[k.guven] ? " · " + DR[k.guven] : ""}</span></div>`).join("")}`); })()}
+    ${A.istek_sayisi ? lz("istek", "Kâşif'in istekleri", `${A.istek_bekleyen || 0} bekliyor`, (A.requests || []).map((r) => `<div class="pos" style="display:block"><b>${esc(r.title)}</b> <span class="muted">${esc(r.kind)} · ${r.status === "BEKLIYOR" ? "bekliyor" : esc(r.status.toLowerCase())}</span><div style="font-size:12.5px;line-height:1.4;margin-top:3px">${esc(r.detail)}</div>${r.denetci ? `<div class="muted" style="font-size:12px;margin-top:3px">Denetçi: ${esc(r.denetci)}</div>` : ""}${r.answer ? `<div style="font-size:12px;margin-top:3px"><b>Yanıt:</b> ${esc(r.answer)}</div>` : ""}</div>`).join("")) : ""}
     ${(() => { const K = A.kamp || {}, W = K.haftalar || [], G = K.gunler || [], T = K.islemler || []; const all = W.reduce((a, w) => ({ n: a.n + (+w.islem || 0), r: a.r + (+w.toplam_R || 0) }), { n: 0, r: 0 });
-      return sec("Eğitim kampı", W.length ? `${all.n} kör işlem · <b class="${cls(all.r)}">${r2(all.r)}</b>` : "her pazar 14:38", `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Kâşif her pazar Temmuz–Kasım 2026'dan 20 günü kör olarak oynatır: o günün verisini görür ve karar verir. Geleceği ele vermesin diye sonuçlar 8 kamp günü sonra açılır; her haftanın son sonuçları sonraki kampta görünür. Sadece teknik analiz; gerçek işlemlerle karışmaz.</div>
+      return lz("kamp", "Eğitim kampı", W.length ? `${all.n} kör işlem · <b class="${cls(all.r)}">${r2(all.r)}</b>` : "her pazar 14:38", `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Kâşif her pazar Temmuz–Kasım 2026'dan 20 günü kör olarak oynatır: o günün verisini görür ve karar verir. Geleceği ele vermesin diye sonuçlar 8 kamp günü sonra açılır; her haftanın son sonuçları sonraki kampta görünür. Sadece teknik analiz; gerçek işlemlerle karışmaz.</div>
         ${W.map((w) => `<div class="pos"><span><b>${w.hafta}. hafta</b> <span class="muted">${esc(w.gun_ilk)} – ${esc(w.gun_son)}</span><br><span class="muted">${w.islem} işlem · %${Math.round((+w.kazanma || 0) * 100)} kârlı · işlem başı ${r2(+w.ort_R)}</span></span><span style="text-align:right"><b class="${cls(+w.toplam_R)}">${r2(+w.toplam_R)}</b></span></div>`).join("") || `<div class="muted" style="font-size:13px">İlk kamp 27 Aralık pazar.</div>`}
         ${G.length ? `<details><summary class="muted">Gün gün kararlar (${G.length})</summary>${G.map((g) => { const tt = T.filter((t) => t.gun === g.gun); return `<div style="font-size:12.5px;line-height:1.45;margin:8px 0;border-top:1px solid var(--line);padding-top:6px"><b>${esc(g.gun)}</b> ${esc(g.karar || "")}${tt.map((t) => `<br>• ${esc(t.symbol.replace("-USDT-SWAP", ""))} <span class="${t.side === "LONG" ? "ok" : "no"}">${t.side}</span> ${t.result_r == null ? `<span class="muted">${esc(t.outcome || "")}</span>` : `<b class="${cls(+t.result_r)}">${r2(+t.result_r)}</b>`}${t.lesson ? ` <span class="muted">— ${esc(t.lesson)}</span>` : ""}`).join("")}${g.ozet ? `<br><span class="muted">${esc(g.ozet)}</span>` : ""}</div>`; }).join("")}</details>` : ""}`); })()}
-    ${past ? sec("Geçmiş günler", `${notes.length - 1} gün`, past) : ""}
-    ${ks || pb || kb ? sec("Öğrenilenler", "hafıza · kurallar · kitaplar", ks + pb + kb) : ""}`;
+    ${A.not_sayisi > 1 ? lz("gecmis", "Geçmiş günler", `${A.not_sayisi - 1} gün`, past) : ""}
+    ${lz("ogrenilen", "Öğrenilenler", "hafıza · kurallar · kitaplar", ks + pb + kb)}</div>`;
+  if (yalniz) return box.querySelector(`[data-lz="${yalniz}"] .secb`).innerHTML;
+  const ksec = () => { [...$("kseg").children].forEach((x) => x.classList.toggle("on", x.dataset.k === KTAB)); box.querySelectorAll("[data-kg]").forEach((x) => { x.hidden = x.dataset.kg !== KTAB; }); };
+  $("kseg").onclick = (e) => { const b = e.target.closest("button"); if (b) { KTAB = b.dataset.k; ksec(); } }; ksec();
+  box.querySelectorAll("[data-lz]").forEach((d) => { let mesgul = false; d.ontoggle = async (e) => { const k = d.dataset.lz; if (e.target !== d || !d.open || A.yuklu[k] || mesgul) return; mesgul = true; const g = d.querySelector(".secb");
+    try { const r = await api("?agent=" + k, { cache: "no-store" }); if (!r.ok) throw new Error("sunucu " + r.status); Object.assign(A, await r.json()); A.yuklu[k] = 1; g.innerHTML = drawAgent(A, k); } catch (er) { g.innerHTML = `<div class="muted">Alınamadı: ${esc(er.message)}. Kapatıp tekrar aç.</div>`; } mesgul = false; }; });
   let dlg = $("kdlg"); if (!dlg) { dlg = document.createElement("dialog"); dlg.id = "kdlg"; document.body.appendChild(dlg); dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); }
   box.querySelectorAll("[data-kt]").forEach((b) => { b.onclick = () => { const p = (A.trades || []).find((x) => String(x.id) === b.dataset.kt); if (!p) return; dlg.innerHTML = `<div class="ic">${kdetay(p)}</div>`; dlg.setAttribute("aria-label", p.symbol.replace("-USDT-SWAP", "") + " işlem detayı"); $("kdlgx").onclick = () => dlg.close(); dlg.showModal(); dlg.firstChild.scrollTop = 0; }; });
   // Okundu: yalnız en yeni Kâşif mesajı gerçekten ekrana gelince (bölümün kendiliğinden açık gelmesi yetmez).
@@ -796,10 +881,9 @@ function bindFilters() {
   if ("serviceWorker" in navigator) { try { await navigator.serviceWorker.register("sw.js"); } catch (e) {} }
   if (!getKey()) { showKey(); return; }
   pushState().catch(() => {});
-  notifBadge().catch(() => {});
-  try { await load(); } catch (e) { if (getKey()) $("last").textContent = "Veri alınamadı: " + e.message; }
-  setInterval(() => { if (!document.hidden && !polling) { load().catch(() => {}); notifBadge().catch(() => {}); } }, 5 * 60e3);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && !polling) load().catch(() => {}); });
+  try { await loadAna(); } catch (e) { if (getKey()) anaFail(e); }
+  const tazele = () => { if (document.hidden || !getKey() || polling) return; if (TAB === "ana") loadAna().catch(anaFail); else if (TAB === "ars" && ATAB === "sig") load().catch(() => {}); };
+  setInterval(tazele, 2 * 60e3); document.addEventListener("visibilitychange", tazele);
 })();
 </script>
 </body>
