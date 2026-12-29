@@ -778,6 +778,15 @@ async function loadAgent() {
   }
   drawAgent(A);
 }
+// Geri alım ve fon akışı: lab_spot_temel(). Milyon USD.
+function temelHtml(T, sec) {
+  if (!T || !(T.geri_alim || T.fon)) return "";
+  const m = (x) => x == null ? "–" : (Math.abs(x) >= 100 ? Math.round(x).toLocaleString("tr-TR") : (+x).toLocaleString("tr-TR", { maximumFractionDigits: 1 })) + " M$", f = (x) => x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + m(Math.abs(x)), G = (T.geri_alim || []).filter((x) => +x.son30_m > 0), F = T.fon || [];
+  const R = (a, b, c, h) => `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px${h ? ";color:var(--muted);font-size:12.5px" : ""}"><span>${a}</span><span style="text-align:right">${b}</span><span style="text-align:right">${c}</span></div>`;
+  return sec("Geri alım ve fon akışı", G[0] ? "son gün " + tr(Date.parse(G[0].son_gun + "T12:00:00Z"), { day: "numeric", month: "short" }) : "", `<div style="font-size:13px;font-weight:650">Gelirden coin alımına ayrılan</div>${R("Coin", "7 gün", "30 gün", 1)}${G.map((x) => R(`<b>${esc(x.coin)}</b>`, m(x.son7_m), m(x.son30_m))).join("")}
+    <div style="font-size:13px;font-weight:650;margin-top:14px">ABD spot fonlarına net giriş</div>${R("Coin", "son 5 iş günü", "30 gün", 1)}${F.map((x) => R(`<b>${esc(x.coin)}</b>`, `<b class="${+x.son5_is_gunu_m ? ccls(x.son5_is_gunu_m) : ""}">${f(+x.son5_is_gunu_m)}</b>`, `<b class="${+x.son30_m ? ccls(x.son30_m) : ""}">${f(+x.son30_m)}</b>`)).join("")}
+    <div class="muted" style="font-size:12px;margin-top:8px;line-height:1.45">Milyon dolar. Artı: para giriyor, eksi: çıkıyor. Sabır'ın satış şartları bununla denetlenir; tek başına alım sinyali değildir. Kaynak: DefiLlama · Data: <a href="https://cryptoetf.today" target="_blank" rel="noopener">cryptoetf.today</a></div>`);
+}
 function spotHtml(P, sec) {
   if (!P) return `<div class="notice">Spot verisi yok.</div>`; const D = P.durum || {}, y = (x) => x == null ? "–" : (+x >= 0 ? "+" : "−") + "%" + n2(x), dg = (s) => s ? tr(Date.parse(s), { day: "numeric", month: "short" }) : "–", N = P.not, kg = +D.deger - 120;
   const gun = D.ilk_gun ? Math.floor((Date.now() - Date.parse(D.ilk_gun + "T00:00:00+03:00")) / 864e5) + 1 : 0, L = (a, b, c) => `<div class="srow"><span>${a}</span><b class="${c || ""}">${b}</b></div>`;
@@ -789,6 +798,7 @@ function spotHtml(P, sec) {
     ${N ? `<div class="hero"><div class="ahd"><span style="display:flex;align-items:center;gap:8px">${avatar("Sabır")}Sabır'ın notu</span><span class="muted">${tr(Date.parse(N.created_at))}</span></div>${(Array.isArray(N.sade) ? N.sade : []).map((x) => `<div style="font-size:14px;line-height:1.45;margin-top:8px"><b>${esc(x.k)}:</b> ${esc(x.t)}</div>`).join("")}<details><summary>Ayrıntılı rapor</summary><div style="font-size:13px;line-height:1.45;margin-top:6px;overflow-wrap:anywhere">${esc(N.ozet || "").replace(/\n/g, "<br>")}</div></details></div>` : `<div class="notice">Sabır'ın ilk notu henüz yok. Her gün 13:52'de çalışır.</div>`}
     ${(P.haberler || []).length ? sec("Kâşif'in Sabır'a notları", `${P.haberler.length} not`, P.haberler.map((h) => `<div style="border-top:1px solid var(--line);padding:8px 0;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere"><b>${esc(h.coin)}</b> <span class="${h.onem === 3 ? "no" : "muted"}">· ${["", "bilgi", "dikkat", "acil"][h.onem] || ""}</span> <span class="muted">· ${tr(Date.parse(h.zaman))}</span><br>${esc(h.metin)}</div>`).join("")) : ""}
     ${sec("Elindeki coinler", `${(P.acik || []).length} açık`, ac || `<div class="muted">Şu an nakitte bekliyor.</div>`, true)}
+    ${temelHtml(P.temel, sec)}
     ${(P.istekler || []).length ? sec("Sabır'ın istekleri", `${P.istekler.filter((r) => r.durum === "BEKLIYOR").length} bekliyor`, P.istekler.map((r) => `<div style="border-top:1px solid var(--line);padding:8px 0;font-size:13.5px;line-height:1.45"><b>${esc(r.baslik)}</b> <span class="muted">· ${r.durum === "BEKLIYOR" ? "bekliyor" : esc(r.durum.toLowerCase())}</span><br>${esc(r.ayrinti)}${r.cevap ? `<br><b>Yanıt:</b> ${esc(r.cevap)}` : ""}</div>`).join("")) : ""}
     ${sec("Sattıkları", `${D.kapanan || 0} işlem`, ka || `<div class="muted">Henüz satış yok.</div>`)}`;
 }
