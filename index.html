@@ -113,6 +113,7 @@ details.sec>summary .r{font-weight:400;font-size:12.5px;opacity:.8;text-align:ri
 details.sec>summary::after{content:"›";margin-left:4px;transition:transform .2s}
 details.sec[open]>summary::after{transform:rotate(90deg)}
 .secb{padding-bottom:10px}
+[data-ac]>summary .r{margin-left:auto;opacity:1;font-size:13.5px}[data-ac] .prow .ad{white-space:normal;overflow:visible}[data-ac] .prow:last-child{border-bottom:0}
 .hypb{font-size:13px;line-height:1.45;padding:2px 0 8px 4px}
 .hypb .hh{font-weight:650;font-size:12.5px;margin-top:8px;opacity:.85}
 details.hyp{border-top:1px solid var(--line);padding:7px 0}
@@ -650,8 +651,17 @@ const LIVE_INFO = {
   OI: { name: "Açık pozisyon +%20, fiyat −%5 → SHORT", desc: "Son 24 saatte açık pozisyon %20'den fazla artmış ve fiyat %5'ten fazla düşmüş coinlere SHORT. Çıkış kuralı yukarıdakiyle aynı." },
   EARLY: { name: "ChatGPT EARLY SHORT (karşılaştırma)", desc: "ChatGPT sisteminin EARLY SHORT sinyalleri, kendi çıkış kuralıyla (yarısı hedef 1, yarısı hedef 2, en fazla 7 gün). Bizim hesabımıza kayma maliyeti eklendi." },
 };
-async function loadLive() {
-  const box = $("tab-live"); box.innerHTML = `<div class="notice">Yükleniyor…</div>`;
+// Uygulamaya geri dönünce Canlı ve Kâşif 5 dakikadan eskiyse yenilenir; açık bölümler ve kaydırma yeri korunur.
+const VERI = {};
+async function sessizYenile(t) {
+  const box = $("tab-" + t), ad = (d) => d.dataset.lz || d.dataset.ac || d.querySelector("summary span")?.textContent || "", m = $("kmsg"), dl = $("kdlg");
+  if (!VERI[t] || Date.now() - VERI[t] < 5 * 60e3 || (m && m.value.trim()) || (dl && dl.open)) return;
+  const acik = new Map([...box.querySelectorAll("details.sec")].map((d) => [ad(d), d.open])), y = scrollY;
+  VERI[t] = Date.now(); await (t === "live" ? loadLive(true) : loadAgent(true));
+  box.querySelectorAll("details.sec").forEach((d) => { const o = acik.get(ad(d)); if (o != null) d.open = o; }); scrollTo(0, y);
+}
+async function loadLive(sessiz) {
+  const box = $("tab-live"); if (!sessiz) box.innerHTML = `<div class="notice">Yükleniyor…</div>`;
   const [L, P] = await Promise.all([api("?live=1", { cache: "no-store" }).then((r) => r.json()), api("?paper=1", { cache: "no-store" }).then((r) => r.json()).catch(() => null)]);
   const u2 = (x) => x == null || !isFinite(x) ? "–" : (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2), cls = (x) => x >= 0 ? "ok" : "no";
   const dt = (ms) => ms ? tr(ms, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "–";
@@ -695,6 +705,7 @@ async function loadLive() {
     const r = (x) => x == null ? "–" : u2(+x) + "R", row = (l, v, c) => `<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0;font-size:13.5px"><span>${l}</span><b class="${c || ""}">${v}</b></div>`;
     el.innerHTML = sec("Bot karnesi", `${K.kapanan_short} / ${K.hedef_sayi} short`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Botun seçtiği shortlar, aynı anda rastgele coinlere açılsaydı ne olurdu? 8 Aralık'tan beri ${K.kiyas_islem} işlem, ${K.gun} gün. Aynı çıkış hesabı, fonlama yok.</div>${row("Botun seçtiği", r(K.bot_r), cls(+K.bot_r))}${row("Rastgele short", r(K.rastgele_r), cls(+K.rastgele_r))}${row("Fark (işlem başına)", r(K.fark), cls(+K.fark))}<div class="muted" style="font-size:12.5px;border-top:1px solid var(--line);padding-top:7px">${K.karar === "SAYIM SÜRÜYOR" ? `Henüz hüküm yok. Karar ${K.hedef_sayi} kapanan shortta verilecek; o zamana kadar büyütme yok.` : `<b>${esc(K.karar)}</b>. Karar senin; bot kendiliğinden değişmez.`}</div>`)
       + (K.koruma ? (() => { const Q = K.koruma, u = (x) => x == null ? "–" : (+x >= 0 ? "+" : "−") + Math.abs(+x).toFixed(2) + " USDT"; return sec("Kâr koruma denemesi", `${Q.biten} / 10 olay`, `<div class="muted" style="font-size:12.5px;margin-bottom:6px">Açık short kârı 12 USDT'yi geçince kârdakilerin stopu, o anki kârın %75'ini koruyacak yere çekilseydi ne olurdu? Yalnız ölçüm; gerçek stoplara dokunmaz.</div>${row("Gerçekte olan", u(Q.gercek_usdt), cls(+Q.gercek_usdt || 0))}${row("Stop çekilseydi", u(Q.golge_usdt), cls(+Q.golge_usdt || 0))}${row("Fark", u(Q.fark_usdt), cls(+Q.fark_usdt || 0))}<div class="muted" style="font-size:12.5px;border-top:1px solid var(--line);padding-top:7px">${Q.karar === "SAYIM SÜRÜYOR" ? `Karar en az 10 biten olay ve 45 gün dolunca (${Q.gun}. gün).` : `<b>${esc(Q.karar)}</b>`} Canlıya yalnız sen onaylarsan geçer.</div>`); })() : ""); }
+  VERI.live = Date.now();
 }
 
 // ---------------- Ekip çizimleri ----------------
@@ -767,8 +778,8 @@ function ofisSvg(v) {
 }
 
 let KIO = null;
-async function loadAgent() {
-  const box = $("tab-agent"); box.innerHTML = `<div class="notice">Yükleniyor…</div>`;
+async function loadAgent(sessiz) {
+  const box = $("tab-agent"); if (!sessiz) box.innerHTML = `<div class="notice">Yükleniyor…</div>`;
   const A = await (await api("?agent=ozet", { cache: "no-store" })).json(); if (A.error) throw new Error(A.error); A.yuklu = {};
   const S = A.summary || {};
   // Son taramadan sonra stopa/hedefe değen işlem kapanmış sayılır (kayda sonraki 4 saatlik taramada aynı sonuçla geçer).
@@ -777,7 +788,7 @@ async function loadAgent() {
     S.open = Math.max(0, (S.open || 0) - 1); S.closed = (S.closed || 0) + 1;
     if (A.risk) { if (A.risk.kasa != null) A.risk.kasa = +A.risk.kasa + p.pnl_r * rk; if (A.risk.acik_risk != null) A.risk.acik_risk = Math.max(0, A.risk.acik_risk - Math.max(0, rk * (p.side === "LONG" ? p.entry - p.stop : p.stop - p.entry) / Math.abs(p.entry - p.init_stop))); }
   }
-  drawAgent(A);
+  drawAgent(A); VERI.agent = Date.now();
 }
 // Geri alım ve fon akışı: lab_spot_temel(). Milyon USD.
 function temelHtml(T, sec) {
@@ -839,7 +850,8 @@ function drawAgent(A, yalniz) {
   const tasindi = (p) => p.init_stop != null && Math.abs(p.stop - p.init_stop) > Math.abs(p.init_stop) * 1e-9, cik = (p) => p.exit_reason === "STOP" ? (tasindi(p) ? "Taşınan stopta kapandı" : "Stop oldu") : CIK[p.exit_reason] || p.exit_reason || "Kapandı";
   const csay = Object.entries(kap.reduce((a, p) => (a[cik(p)] = (a[cik(p)] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${esc(k.toLocaleLowerCase("tr").replace("kâşif", "Kâşif"))}`).join(" · ");
   const krow = (p) => `<button class="prow" data-kt="${p.id}" aria-haspopup="dialog"><span class="ad"><b>${kad(p)}</b> ${kyon(p)} <span class="muted">${(kbuy(p) / kl(p)).toFixed(1)} USDT</span>${p.status === "CLOSED" ? `<br><span class="muted" style="font-size:12.5px">${esc(cik(p))} · ${dt(p.closed_ms)}</span>` : ""}</span><b class="${cls(kson(p))}">${ku(kson(p))}</b><span class="muted" aria-hidden="true">›</span></button>`;
-  const trades = (kacik.length ? `<div class="muted" style="font-size:12.5px;margin-top:12px">Açık (${kacik.length}) · solda bağlanan para, sağda kâr/zarar · dokununca detayı açılır</div>${kacik.map(krow).join("")}` : "") + (kap.length ? `<div class="muted" style="font-size:12.5px;margin-top:14px">Kapanan (${S.closed || kap.length}) · solda bağlanan para, sağda sonuç<br>${csay}</div>${kap.map(krow).join("")}` : "");
+  const klist = (k, ad, n, top, alt, L) => L.length ? `<details class="sec" data-ac="${k}"><summary><span>${ad} (${n})</span><span class="r"><b class="${cls(top)}">${ku(top)}</b></span></summary><div class="secb"><div class="muted" style="font-size:12.5px;margin-bottom:4px">${alt}</div>${L.map(krow).join("")}</div></details>` : "";
+  const trades = klist("acik", "Açık işlemler", kacik.length, kun, "Solda bağlanan para, sağda kâr/zarar. Dokununca detayı açılır.", kacik) + klist("kapanan", "Kapanan işlemler", S.closed || kap.length, kasa - (RK.kasa_baslangic || 120), `Solda bağlanan para, sağda sonuç. Dokununca detayı açılır.<br>${csay}`, kap);
   const kdetay = (p) => { const kv = (a, b, k) => `<div class="kvr"><span class="muted">${a}</span><b class="${k || ""}">${b}</b></div>`, ac = p.status === "OPEN", sk = skar(p), [acn, kapn] = String(p.reason || "").split(" · KAPATMA: ");
     return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px"><div style="font-size:18px;font-weight:700">${kad(p)} ${kyon(p)}</div><button class="btn" id="kdlgx" style="padding:7px 14px;font-size:14px">Kapat</button></div>
       <div style="font-size:26px;font-weight:750;margin:4px 0" class="${cls(kson(p))}">${ku(kson(p))}</div>
@@ -955,6 +967,7 @@ function bindFilters() {
   pushState().catch(() => {});
   try { await loadAna(); } catch (e) { if (getKey()) anaFail(e); }
   const tazele = () => { if (document.hidden || !getKey() || polling) return; if (TAB === "ana") loadAna().catch(anaFail); else if (TAB === "ars" && ATAB === "sig") load().catch(() => {}); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && getKey() && !polling && (TAB === "live" || TAB === "agent")) sessizYenile(TAB).catch(() => {}); });
   setInterval(tazele, 2 * 60e3); document.addEventListener("visibilitychange", tazele);
 })();
 </script>
